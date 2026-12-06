@@ -1,0 +1,22 @@
+---
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+import { links } from '../data/site';
+---
+
+<a href={links.website} class="text-link">Website</a>
+<a href={links.demo} class="text-link">Demo</a>
+<Default />
+
+<style>
+  .text-link {
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .text-link:hover {
+    color: var(--sl-color-white);
+  }
+</style>
