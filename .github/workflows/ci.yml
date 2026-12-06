@@ -70,3 +70,9 @@ jobs:
             *" failure "*|*" cancelled "*) exit 1 ;;
           esac
 
+  # Only after every check passed, and only for main. Re-running this run
+  # later deploys its commit again, which is how to roll back.
+  deploy:
+    needs: [build, workflows]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: $/.github/workflows/deploy.yml

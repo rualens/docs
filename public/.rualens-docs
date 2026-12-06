@@ -1,0 +1,2 @@
+This folder holds the RuaLens documentation site, deployed by CI from https://github.com/rualens/docs.
+CI mirrors the build here and deletes every other file; it deploys only to an empty folder or to one with this file.
