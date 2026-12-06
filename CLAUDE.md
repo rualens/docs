@@ -1,0 +1,75 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+The documentation site of RuaLens (see `../rualens` for the product), served at https://docs.rualens.app. Everything
+in the repo — pages, code, comments, commit messages — is written in English.
+
+## Commands
+
+Node 24 and pnpm 12, pinned via `packageManager`; `devEngines.runtime` makes pnpm download Node 24 when the installed
+Node is older.
+
+```sh
+pnpm install
+pnpm dev       # http://localhost:4321
+pnpm build     # static output in dist/, with the Pagefind search index
+pnpm preview
+```
+
+## Architecture
+
+- Astro + Starlight, static output with the `directory` build format (`/install/` is `install/index.html`). No
+  client-side JavaScript beyond Starlight's own; search is Pagefind, built at build time.
+- `src/content/docs/`: the pages, one folder per sidebar section (`getting-started`, `install`, `upgrade`,
+  `configuration`, `guide`, `api`). The sidebar in `astro.config.mjs` autogenerates each section from its folder;
+  each section starts with its `index.md`.
+- `src/components/`: Starlight overrides. `SocialIcons.astro` adds the Website and Demo links to the header;
+  `Footer.astro` adds the website-like footer below Starlight's own (edit link, pagination).
+- `src/data/site.ts`: the public links used by the components.
+- `src/styles/theme.css`: the brand tokens of the website mapped to Starlight's `--sl-color-*` variables, for light
+  and dark. The header is dark in both themes, like the website's. The tokens come from `src/styles/global.css` of
+  the website (colours from `docs/brand` in the main repo): keep the two in step.
+- `src/assets/` and `public/`: logo and favicons copied from `docs/brand` and `ui/public` of the main repo.
+- Accessibility: Lighthouse accessibility must score 100 in light and dark; status colours are always paired with an
+  icon or a label.
+
+## Licenses
+
+The text is CC BY 4.0 (`LICENSE`); code samples and the site's own source code are MIT-0 (`LICENSE-CODE`). Only
+RuaLens itself is AGPL-3.0: never put AGPL code in this repository.
+
+## Visibility
+
+This repository is public, like `rualens/rualens`. Its pages, code, issues, pull requests and commits link only to
+the public sites (https://www.rualens.app, https://docs.rualens.app, https://demo.rualens.app) and public
+repositories, never to the private repositories (`rualens/website`, `rualens/demo`) or their issues. A dependency on
+private work is stated in words.
+
+## Issues and branches
+
+The same workflow as `rualens/rualens` (see its CLAUDE.md). When a change also needs work in another RuaLens
+repository, follow that repository's CLAUDE.md there.
+
+- Issues are grouped into milestones named after the RuaLens release they belong to (v0.7, …). Each issue describes
+  one change, and its title is the Conventional Commits title of that change. Bodies list dependencies
+  ("Depends on #N", or `rualens/rualens#N` for the main repository).
+- Labels at creation: `enhancement` for feat, `bug` for fix, `documentation` for docs, `ci` for ci, `deploy` for
+  changes to the hosting on docs.rualens.app. Pull requests carry no labels.
+- One branch and one pull request per issue, named `<type>/<issue>-<slug>` (e.g. `docs/4-getting-started`); changes
+  without an issue use `<type>/<slug>`. Branch from an up-to-date `main`, and start an issue only after the issues it
+  depends on are merged.
+- The pull request targets `main`, uses the issue title as its title, and has `Closes #N` in its body and in the main
+  commit (`Refs #N` does not close the issue).
+- Merge only when CI and the CLA check pass. Merge locally with a fast-forward (`git rebase main`, then
+  `git merge --ff-only` and push `main`) so the history stays linear and every commit keeps its GPG signature; GitHub
+  marks the pull request as merged. Never use GitHub's merge, squash or rebase buttons.
+- If a branch falls behind `main`, rebase it and push with `git push --force-with-lease origin <branch>` as a
+  standalone command. Never force-push `main`.
+- Before merging, tick the acceptance criteria in the issue body. Issues are closed by the merge, never by hand.
+  Delete the branch locally and on GitHub afterwards.
+
+## Commits
+
+Small atomic commits in strict Conventional Commits format, without a scope (`feat: …`, `fix: …`, `build: …`,
+`ci: …`, `docs: …`). No `Co-Authored-By` or other AI attribution trailers. Commits are GPG signed.
