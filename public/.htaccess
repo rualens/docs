@@ -1,0 +1,62 @@
+# Apache configuration of https://docs.rualens.app (OVH web hosting).
+# The build replaces __CSP_SCRIPT_HASHES__ with the hashes of the inline scripts of every page
+# (integrations/csp-hashes.mjs); this file is served from dist/ only after that.
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+# ---------- HTTPS ----------
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Only for the public host, so a local Apache serving dist/ over HTTP is not redirected.
+  RewriteCond %{HTTP_HOST} ^docs\.rualens\.app$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://docs.rualens.app%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# ---------- Types and compression ----------
+
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType text/javascript .js .mjs
+</IfModule>
+
+<IfModule mod_deflate.c>
+  # Pagefind's own files are already compressed.
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/json image/svg+xml application/xml text/xml text/plain
+</IfModule>
+
+# ---------- Caching ----------
+
+<IfModule mod_headers.c>
+  # Pages: revalidate every time, so a deployment is visible at once.
+  Header set Cache-Control "no-cache"
+
+  # Files under _astro/ carry a content hash in their name.
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  # Pagefind's index files are hashed too, but its entry point and scripts are not.
+  <ElseIf "%{REQUEST_URI} =~ m#^/pagefind/(fragment|index)/# || %{REQUEST_URI} =~ m#\.pf_meta$#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </ElseIf>
+  <ElseIf "%{REQUEST_URI} =~ m#\.(ico|png|svg|woff2?)$#">
+    Header set Cache-Control "public, max-age=86400"
+  </ElseIf>
+</IfModule>
+
+# ---------- Security headers ----------
+
+<IfModule mod_headers.c>
+  # Starlight's inline scripts (theme, sidebar, search) are allowed by hash; Pagefind needs WebAssembly and a worker.
+  # Starlight sets custom properties in style attributes, hence style-src-attr.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' __CSP_SCRIPT_HASHES__; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set X-Frame-Options "DENY"
+  Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+</IfModule>

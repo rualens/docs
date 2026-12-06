@@ -1,11 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import cspHashes from './integrations/csp-hashes.mjs';
 
 export default defineConfig({
   site: 'https://docs.rualens.app',
   build: {
     format: 'directory',
+    // Stylesheets stay in files, so the CSP needs no hashes for inline styles.
+    inlineStylesheets: 'never',
   },
   integrations: [
     starlight({
@@ -46,5 +49,6 @@ export default defineConfig({
         { label: 'API', items: [{ autogenerate: { directory: 'api' } }] },
       ],
     }),
+    cspHashes(),
   ],
 });
