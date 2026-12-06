@@ -1,0 +1,189 @@
+/*
+ * RuaLens brand tokens mapped to Starlight's variables. The tokens are the website's
+ * (src/styles/global.css of the website, colours from docs/brand in rualens/rualens):
+ * keep the two in step.
+ */
+
+:root {
+  --teal: #0f9d8a;
+  --teal-text: #0b7566;
+  --teal-hover: #085a4f;
+  --leaf: #7bc86c;
+  --dark: #081613;
+  --dark-surface: #0f2420;
+  --dark-border: #1c3a33;
+  --dark-line: #23433b;
+  --dark-muted: #2e5249;
+  --bg: #f5f7f2;
+  --ink: #0e1513;
+  --ink-2: #3c4743;
+  --grey: #4f5b56;
+  --grey-2: #66716c;
+  --line: #e2e7e0;
+  --line-2: #eef1ec;
+  --on-dark: #e8f2ee;
+  --on-dark-2: #b9cec7;
+  --on-dark-3: #8faaa2;
+
+  --font-display: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+  --sl-font: 'Geist Variable';
+  --sl-font-mono: 'Geist Mono Variable';
+}
+
+/* Dark theme, and the header in both themes. */
+:root,
+:root[data-theme='light'] .page > .header {
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: var(--on-dark);
+  --sl-color-gray-2: var(--on-dark-2);
+  --sl-color-gray-3: var(--on-dark-3);
+  --sl-color-gray-4: var(--dark-muted);
+  --sl-color-gray-5: var(--dark-line);
+  --sl-color-gray-6: var(--dark-surface);
+  --sl-color-black: var(--dark);
+
+  --sl-color-accent-low: #0e3a32;
+  --sl-color-accent: var(--teal);
+  --sl-color-accent-high: var(--leaf);
+
+  --sl-color-text: var(--sl-color-gray-2);
+  --sl-color-text-accent: var(--sl-color-accent-high);
+  --sl-color-text-invert: var(--dark);
+  --sl-color-bg: var(--sl-color-black);
+  --sl-color-bg-nav: var(--dark);
+  --sl-color-bg-sidebar: var(--sl-color-black);
+  --sl-color-bg-inline-code: var(--dark-surface);
+  --sl-color-bg-accent: var(--leaf);
+  --sl-color-hairline-light: var(--dark-line);
+  --sl-color-hairline: var(--dark-border);
+  --sl-color-hairline-shade: var(--dark-border);
+
+  /* Status colours: for asides and data, always with an icon or a label. */
+  --sl-color-green-low: #12301f;
+  --sl-color-green: #1f9e55;
+  --sl-color-green-high: #9bd8a6;
+  --sl-color-orange-low: #33260b;
+  --sl-color-orange: #e39a12;
+  --sl-color-orange-high: #f3c76e;
+  --sl-color-red-low: #3a1514;
+  --sl-color-red: #e0453f;
+  --sl-color-red-high: #f4a19d;
+  --sl-color-blue-low: #0e3a32;
+  --sl-color-blue: var(--teal);
+  --sl-color-blue-high: #8fdccf;
+  --sl-color-purple-low: #1a3317;
+  --sl-color-purple: var(--leaf);
+  --sl-color-purple-high: #b5e3ab;
+}
+
+/* Light theme; the search dialog opened from the header follows the page. */
+:root[data-theme='light'],
+:root[data-theme='light'] .page > .header dialog {
+  --sl-color-white: var(--ink);
+  --sl-color-gray-1: #1f2a27;
+  --sl-color-gray-2: var(--ink-2);
+  --sl-color-gray-3: var(--grey);
+  --sl-color-gray-4: var(--grey-2);
+  --sl-color-gray-5: #c9d1c6;
+  --sl-color-gray-6: var(--line);
+  --sl-color-gray-7: var(--line-2);
+  --sl-color-black: var(--bg);
+
+  --sl-color-accent-low: #e3f4ef;
+  --sl-color-accent: var(--teal-text);
+  --sl-color-accent-high: var(--teal-hover);
+
+  --sl-color-text: var(--ink-2);
+  --sl-color-text-accent: var(--teal-text);
+  --sl-color-text-invert: #ffffff;
+  --sl-color-bg: var(--bg);
+  --sl-color-bg-nav: var(--bg);
+  --sl-color-bg-sidebar: var(--bg);
+  --sl-color-bg-inline-code: var(--line-2);
+  --sl-color-bg-accent: var(--teal-text);
+  --sl-color-hairline-light: var(--line);
+  --sl-color-hairline: var(--line);
+  --sl-color-hairline-shade: var(--line);
+
+  --sl-color-green-low: #e9f6e5;
+  --sl-color-green: #1f9e55;
+  --sl-color-green-high: #2f6b24;
+  --sl-color-orange-low: #fbf0d8;
+  --sl-color-orange: #e39a12;
+  --sl-color-orange-high: #8a5900;
+  --sl-color-red-low: #fbe4e2;
+  --sl-color-red: #e0453f;
+  --sl-color-red-high: #b52b26;
+  --sl-color-blue-low: #e3f4ef;
+  --sl-color-blue: var(--teal);
+  --sl-color-blue-high: var(--teal-hover);
+  --sl-color-purple-low: #e9f6e5;
+  --sl-color-purple: #4f9e41;
+  --sl-color-purple-high: #2f6b24;
+}
+
+/* ---------- Type ---------- */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6),
+.hero h1 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+h1#_top,
+.hero h1 {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+:focus-visible {
+  outline-color: var(--leaf);
+}
+
+/* ---------- Header ---------- */
+
+.page > .header {
+  color: var(--on-dark);
+}
+
+.site-title img {
+  height: 30px;
+  width: auto;
+}
+
+/* ---------- Buttons, as on the website ---------- */
+
+.sl-link-button {
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.sl-link-button.primary {
+  background: var(--leaf);
+  border-color: var(--leaf);
+  color: var(--dark);
+}
+
+.sl-link-button.primary:hover {
+  background: #8fd281;
+  border-color: #8fd281;
+  color: var(--dark);
+}
+
+/* ---------- Cards ---------- */
+
+.card,
+.sl-link-card {
+  border-radius: 20px;
+}
+
+:root[data-theme='light'] .card,
+:root[data-theme='light'] .sl-link-card {
+  background: #ffffff;
+}

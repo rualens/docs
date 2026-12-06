@@ -1,0 +1,121 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import { links } from '../data/site';
+
+const columns = [
+  {
+    title: 'Product',
+    items: [
+      { href: links.website, label: 'Website' },
+      { href: links.demo, label: 'Live demo' },
+      { href: `${links.website}/roadmap`, label: 'Roadmap' },
+    ],
+  },
+  {
+    title: 'Project',
+    items: [
+      { href: links.releases, label: 'Releases' },
+      { href: links.changelog, label: 'Changelog' },
+      { href: links.security, label: 'Security' },
+    ],
+  },
+  {
+    title: 'Community',
+    items: [
+      { href: links.repo, label: 'GitHub' },
+      { href: links.issues, label: 'Issues' },
+      { href: links.contributing, label: 'Contributing' },
+    ],
+  },
+];
+---
+
+<Default />
+
+<div class="site-footer not-content">
+  <div class="top">
+    <p class="about">
+      Open-source DMARC report analysis. The logo is a chameleon's eye: it sees through senders that mimic you.
+    </p>
+    <nav aria-label="Footer" class="cols">
+      {
+        columns.map((col) => (
+          <div class="col">
+            <span>{col.title}</span>
+            {col.items.map((item) => (
+              <a href={item.href}>{item.label}</a>
+            ))}
+          </div>
+        ))
+      }
+    </nav>
+  </div>
+  <p class="legal">
+    © {new Date().getFullYear()} RuaLens contributors · Text licensed under{' '}
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code samples under{' '}
+    <a href="https://github.com/rualens/docs/blob/main/LICENSE-CODE">MIT-0</a> · RuaLens is licensed under AGPL-3.0
+  </p>
+</div>
+
+<style>
+  .site-footer {
+    margin-top: 3rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--sl-color-hairline-light);
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    font-size: var(--sl-text-sm);
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem 3rem;
+    justify-content: space-between;
+  }
+
+  .about {
+    flex: 1 1 16rem;
+    max-width: 22rem;
+    line-height: 1.6;
+    color: var(--sl-color-gray-3);
+  }
+
+  .cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3rem;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .col span {
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+
+  .col a {
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+  }
+
+  .col a:hover {
+    color: var(--sl-color-white);
+  }
+
+  .legal {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--sl-color-hairline-light);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+
+  .legal a {
+    color: inherit;
+  }
+</style>
