@@ -16,6 +16,7 @@ pnpm install
 pnpm dev       # http://localhost:4321
 pnpm build     # static output in dist/, with the Pagefind search index
 pnpm preview   # serve dist/
+pnpm apache    # serve dist/ with Apache and its .htaccess on http://localhost:8088 (needs Docker)
 ```
 
 ## Structure
@@ -27,6 +28,25 @@ pnpm preview   # serve dist/
 | `src/data/site.ts` | Public links used by the header and footer |
 | `src/styles/theme.css` | Brand tokens mapped to Starlight's variables, light and dark |
 | `src/assets/`, `public/` | Logo and favicons from [`docs/brand`](https://github.com/rualens/rualens/tree/main/docs/brand) |
+
+## Hosting
+
+The site is a set of static files served by Apache on the OVH web hosting, as its own site of the multisite plan:
+
+- **Multisite entry:** `docs.rualens.app`, with SSL (Let's Encrypt) enabled, pointing to the folder `rualens/docs` of
+  the hosting.
+- **Content:** the folder holds only the built site (`dist/`). CI builds it on every push to `main` and mirrors it
+  to the folder over SFTP. The hosting's Git integration is not used: the Perso plan allows one repository, taken by
+  another site.
+- **Configuration:** `public/.htaccess`, copied into `dist/` by the build. It sets the 404 page, HTTPS redirect,
+  caching (a year for the hashed files in `_astro/` and the Pagefind index, revalidation for pages) and the security
+  headers. The CSP allows Starlight's inline scripts by hash: the build replaces `__CSP_SCRIPT_HASHES__` with the
+  hashes of the inline scripts it finds in the pages (`integrations/csp-hashes.mjs`), so no `'unsafe-inline'` is
+  needed. Pagefind needs `'wasm-unsafe-eval'` and a worker.
+- Pages use the directory format: `/install/` serves `install/index.html`, and `/install` redirects to `/install/`.
+
+Check a change to `.htaccess` locally with `pnpm build && pnpm apache`: the pages, the search, the 404 page and the
+headers must work with no CSP violation in the browser console.
 
 ## Contributing
 

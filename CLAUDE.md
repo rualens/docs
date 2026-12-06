@@ -15,6 +15,7 @@ pnpm install
 pnpm dev       # http://localhost:4321
 pnpm build     # static output in dist/, with the Pagefind search index
 pnpm preview
+pnpm apache    # dist/ served by Apache with its .htaccess, like production (Docker)
 ```
 
 ## Architecture
@@ -27,6 +28,10 @@ pnpm preview
 - `src/components/`: Starlight overrides. `SocialIcons.astro` adds the Website and Demo links to the header;
   `Footer.astro` adds the website-like footer below Starlight's own (edit link, pagination).
 - `src/data/site.ts`: the public links used by the components.
+- Hosting: Apache on the OVH web hosting (see the README). `public/.htaccess` holds the redirects, caching and
+  security headers; `integrations/csp-hashes.mjs` writes the hashes of the inline scripts into its CSP after the
+  build. Stylesheets are never inlined (`build.inlineStylesheets: 'never'`), so `style-src` needs no hashes. After a
+  Starlight upgrade or a change to `.htaccess`, check with `pnpm apache` that nothing is blocked.
 - `src/styles/theme.css`: the brand tokens of the website mapped to Starlight's `--sl-color-*` variables, for light
   and dark. The header is dark in both themes, like the website's. The tokens come from `src/styles/global.css` of
   the website (colours from `docs/brand` in the main repo): keep the two in step.
