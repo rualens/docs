@@ -16,6 +16,7 @@ pnpm dev       # http://localhost:4321
 pnpm build     # static output in dist/, with the Pagefind search index
 pnpm preview
 pnpm apache    # dist/ served by Apache with its .htaccess, like production (Docker)
+pnpm check:config  # configuration reference vs RUALENS_* variables of the latest release (GITHUB_TOKEN=$(gh auth token))
 ```
 
 ## Architecture
@@ -42,7 +43,10 @@ pnpm apache    # dist/ served by Apache with its .htaccess, like production (Doc
 ## CI
 
 - `ci.yml`: build (with `starlight-links-validator`, so a broken internal link fails it), `pnpm audit --prod`,
-  zizmor; the `ci` job sums up the results and is the check to require.
+  zizmor, and `config-reference`: `scripts/check-config-reference.mjs` fails when a `RUALENS_*` variable read in
+  `core/internal/config` or `core/cmd` of the latest RuaLens release is missing from `src/content/docs/configuration/`
+  (it uses the `RUALENS_READ_TOKEN` secret while rualens/rualens is private). It also runs every Monday. The `ci`
+  job sums up the results and is the check to require. After a RuaLens release, update the configuration pages.
 - On `main`, its `deploy` job mirrors the run's `dist/` artifact to the hosting over SFTP with `lftp mirror --reverse --delete`,
   using the secrets and the `SFTP_PATH` variable of the `production` environment. It refuses a non-empty folder
   without the `.rualens-docs` marker (`public/.rualens-docs`): never remove the marker or that check. It stays a

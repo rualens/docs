@@ -17,7 +17,11 @@ pnpm dev       # http://localhost:4321
 pnpm build     # static output in dist/, with the Pagefind search index
 pnpm preview   # serve dist/
 pnpm apache    # serve dist/ with Apache and its .htaccess on http://localhost:8088 (needs Docker)
+pnpm check:config  # the configuration reference lists every RUALENS_* variable of the latest release
 ```
+
+`pnpm check:config` reads the latest release of rualens/rualens; while that repository is private, run it with
+`GITHUB_TOKEN=$(gh auth token)`. `RUALENS_TAG=v0.6.1` checks another release.
 
 ## Structure
 
@@ -50,8 +54,9 @@ headers must work with no CSP violation in the browser console.
 
 ## CI and deployment
 
-`ci.yml` runs on pull requests and on `main`: it builds the site (a broken internal link fails the build), audits the
-production dependencies and checks the workflows with zizmor. The `ci` job sums up the results and is the check to
+`ci.yml` runs on pull requests, on `main` and every Monday: it builds the site (a broken internal link fails the
+build), audits the production dependencies, checks the workflows with zizmor and checks that the configuration
+reference lists every `RUALENS_*` variable of the latest RuaLens release. The `ci` job sums up the results and is the check to
 require. On `main`, once every check passed, its `deploy` job mirrors the `dist/` built by that run to the
 site's folder over SFTP and deletes the files that are no longer in it. One deployment runs at a time.
 
@@ -71,7 +76,10 @@ again. Artifacts are kept for 30 days; for an older commit, revert it on `main` 
 3. On GitHub, in **Settings → Environments**, create `production`, limited to the `main` branch, with:
    - secrets `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD` and `SFTP_KNOWN_HOSTS` (the `ssh-keyscan` line);
    - variable `SFTP_PATH`: the site's folder as seen by that user, e.g. `rualens/docs` for the main FTP user.
-4. In **Settings → Rules**, protect `main` and require the `ci` check.
+4. While rualens/rualens is private, add the repository secret `RUALENS_READ_TOKEN` in **Settings → Secrets and
+   variables → Actions**: a fine-grained token with read access to the contents of rualens/rualens, for the
+   configuration reference check.
+5. In **Settings → Rules**, protect `main` and require the `ci` check.
 
 ## Contributing
 

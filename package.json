@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "apache": "sh scripts/apache.sh"
+    "apache": "sh scripts/apache.sh",
+    "check:config": "node scripts/check-config-reference.mjs"
   },
   "packageManager": "pnpm@12.18.0",
   "devEngines": {

@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Weekly, so that a new RuaLens release missing from the configuration
+  # reference is noticed without waiting for a change here.
+  schedule:
+    - cron: "17 6 * * 1"
 
 permissions:
   contents: read
@@ -53,10 +57,28 @@ jobs:
         with:
           advanced-security: false
 
+  # The configuration reference must list every RUALENS_* variable of the
+  # latest RuaLens release. RUALENS_READ_TOKEN (read access to the contents of
+  # rualens/rualens) is needed while that repository is private.
+  config-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Check the configuration reference
+        env:
+          GITHUB_TOKEN: ${{ secrets.RUALENS_READ_TOKEN || github.token }}
+        run: node scripts/check-config-reference.mjs
+
   # Single check to require in branch protection: it passes when every job
   # that ran passed, and skipped jobs count as passed.
   ci:
-    needs: [build, workflows]
+    needs: [build, workflows, config-reference]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
