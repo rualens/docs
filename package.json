@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "apache": "sh scripts/apache.sh"
   },
   "packageManager": "pnpm@12.18.0",
   "devEngines": {
