@@ -48,6 +48,31 @@ The site is a set of static files served by Apache on the OVH web hosting, as it
 Check a change to `.htaccess` locally with `pnpm build && pnpm apache`: the pages, the search, the 404 page and the
 headers must work with no CSP violation in the browser console.
 
+## CI and deployment
+
+`ci.yml` runs on pull requests and on `main`: it builds the site (a broken internal link fails the build), audits the
+production dependencies and checks the workflows with zizmor. The `ci` job sums up the results and is the check to
+require. On `main`, once every check passed, it calls `deploy.yml`, which mirrors the `dist/` built by that run to the
+site's folder over SFTP and deletes the files that are no longer in it. One deployment runs at a time.
+
+The deployment only writes to an empty folder or to one holding the `.rualens-docs` marker that every build contains,
+so a wrong path cannot wipe another site of the hosting.
+
+**Rollback:** open the CI run of the commit to go back to and choose "Re-run all jobs": it deploys that commit's build
+again. Artifacts are kept for 30 days; for an older commit, revert it on `main` instead.
+
+### Setup
+
+1. On OVH, in the **FTP-SSH** tab of the hosting, note the SFTP server and the FTP user (an additional user limited
+   to `rualens/docs` if the plan offers one). The folder must be empty, or hold `.rualens-docs`, before the first
+   deployment.
+2. Get the server's host key and compare its fingerprint with the one shown by OVH:
+   `ssh-keyscan -t ed25519 <server> 2>/dev/null` (then `ssh-keygen -lf -` on that line).
+3. On GitHub, in **Settings → Environments**, create `production`, limited to the `main` branch, with:
+   - secrets `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD` and `SFTP_KNOWN_HOSTS` (the `ssh-keyscan` line);
+   - variable `SFTP_PATH`: the site's folder as seen by that user, e.g. `rualens/docs` for the main FTP user.
+4. In **Settings → Rules**, protect `main` and require the `ci` check.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Every page has an "Edit page" link to its source file.

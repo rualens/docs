@@ -39,6 +39,15 @@ pnpm apache    # dist/ served by Apache with its .htaccess, like production (Doc
 - Accessibility: Lighthouse accessibility must score 100 in light and dark; status colours are always paired with an
   icon or a label.
 
+## CI
+
+- `ci.yml`: build (with `starlight-links-validator`, so a broken internal link fails it), `pnpm audit --prod`,
+  zizmor; the `ci` job sums up the results and is the check to require. On `main` it then calls `deploy.yml`.
+- `deploy.yml` mirrors the run's `dist/` artifact to the hosting over SFTP with `lftp mirror --reverse --delete`,
+  using the secrets and the `SFTP_PATH` variable of the `production` environment. It refuses a non-empty folder
+  without the `.rualens-docs` marker (`public/.rualens-docs`): never remove the marker or that check.
+- Actions are pinned to a commit SHA with the version in a comment. Workflows must pass zizmor.
+
 ## Licenses
 
 The text is CC BY 4.0 (`LICENSE`); code samples and the site's own source code are MIT-0 (`LICENSE-CODE`). Only
