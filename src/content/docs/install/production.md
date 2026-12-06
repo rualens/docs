@@ -21,7 +21,7 @@ existing `.env`.
 :::caution[Keep `.env` safe]
 `.env` holds `RUALENS_ENCRYPTION_KEY`, which encrypts the mailbox credentials stored in the database, and
 `ZITADEL_MASTERKEY`, which encrypts Zitadel's secrets. Neither can be recovered: back up `.env` together with the
-database (see [Backups](/upgrade/)). Never change `ZITADEL_MASTERKEY` after the first start.
+database (see [Backups and restore](/upgrade/backups/)). Never change `ZITADEL_MASTERKEY` after the first start.
 :::
 
 ## 2. Set the URLs
@@ -178,11 +178,6 @@ location / {
 
 ## Backups
 
-All the data is in PostgreSQL, in the `rualens` and `zitadel` databases. Back up both, together with `.env`:
-
-```sh
-docker compose exec -T postgres pg_dump -U postgres -Fc rualens > rualens.dump
-docker compose exec -T postgres pg_dump -U postgres -Fc zitadel > zitadel.dump
-```
-
-[Upgrade and backup](/upgrade/) explains what to back up, how to restore and how to test a restore.
+The data is in PostgreSQL, in the `rualens` and `zitadel` databases. Back them up together with `.env` and the
+`zitadel-bootstrap` and `caddy-data` volumes: [Backups and restore](/upgrade/backups/) gives the commands, and
+explains how to restore and how to test a restore.

@@ -72,4 +72,4 @@ configures sign-in in Zitadel (the RuaLens app and the sign-in providers), then 
 4. [Sign-in](/install/sign-in/): Google, Microsoft or another provider, and roles from groups.
 5. [Scaling and enrichment](/install/scaling/): more workers, and country and network of sending servers.
 
-Then set up [backups](/upgrade/).
+Then set up [backups](/upgrade/backups/).

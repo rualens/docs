@@ -1,6 +1,92 @@
 ---
-title: Upgrade and backup
-description: Upgrade RuaLens and back up its data.
+title: Upgrading
+description: Upgrade RuaLens to a new release, and go back to the previous one if you need to.
+sidebar:
+  order: 1
 ---
 
-This section is being written.
+RuaLens follows [Semantic Versioning](https://semver.org/). Until 1.0, a minor release (0.6 to 0.7) can contain
+breaking changes, while a patch release (0.6.0 to 0.6.1) only fixes problems. Upgrade one minor release at a time
+or straight to the latest one: the database migrations of every release in between run in order.
+
+## Before you start
+
+1. Read the [changelog](https://github.com/rualens/rualens/blob/main/CHANGELOG.md) for every release between yours
+   and the new one, in particular its **Changed**, **Removed** and **Security** sections.
+2. [Take a backup](/upgrade/backups/). It is the only way back: see [Going back](#going-back).
+3. Check the version you run:
+
+   ```sh
+   curl -s https://dmarc.example.com/api/v1/config
+   ```
+
+## Upgrade
+
+In the `deploy` folder, check out the new release:
+
+```sh
+git status
+git fetch --tags
+git checkout v0.6.1
+```
+
+`git status` must not list modified files. Keep your own settings in `.env` and in files of your own such as
+`compose.override.yml` (see [Production with HTTPS](/install/production/)): a checkout leaves them in place.
+
+Compare `.env.example` of the new release with your `.env`, and add any new setting:
+
+```sh
+git diff v0.5.0 v0.6.1 -- .env.example compose.yml
+```
+
+Set the new version in `.env`:
+
+```sh
+RUALENS_VERSION=0.6.1
+```
+
+Then pull the images and restart the stack:
+
+```sh
+docker compose pull
+docker compose up -d
+docker compose ps -a
+```
+
+`bootstrap` should exit with code 0 and the other services should be running. Check the new version with
+`curl -s https://dmarc.example.com/api/v1/config`.
+
+## Database migrations
+
+The `api` service and the `bootstrap` service apply the migrations of the new release when they start, before they
+serve anything. Their logs list each migration:
+
+```sh
+docker compose logs api | grep migration
+```
+
+```txt
+api-1  | {"level":"INFO","msg":"applied migration","version":22,"file":"00022_approved_sender_ptr_domain.sql",…}
+…
+api-1  | {"level":"INFO","msg":"applied migration","version":30,"file":"00030_user_locale.sql",…}
+api-1  | {"level":"INFO","msg":"rualens started","command":"api","version":"0.6.1"}
+```
+
+If a migration fails, the service stops with the error in its log and the database keeps the migrations that were
+applied before it. Report the error in an [issue](https://github.com/rualens/rualens/issues), then go back to the
+previous release as described below.
+
+Zitadel migrates its own database in the same way when `ZITADEL_VERSION` changes. Upgrade Zitadel only to the
+version set in `.env.example` of a RuaLens release, which is the one tested with it.
+
+## Going back
+
+RuaLens has no command to undo migrations, and an older release is not made to run on a database migrated by a
+newer one. To go back, restore the backup taken before the upgrade, with the previous release checked out:
+
+```sh
+git checkout v0.5.0
+```
+
+Set `RUALENS_VERSION=0.5.0` in `.env`, then follow [Restore](/upgrade/backups/#restore). Reports and changes that
+arrived after the backup are lost.
