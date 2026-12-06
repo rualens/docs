@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import starlightLinksValidator from 'starlight-links-validator';
 import cspHashes from './integrations/csp-hashes.mjs';
 
 export default defineConfig({
@@ -12,6 +13,8 @@ export default defineConfig({
   },
   integrations: [
     starlight({
+      // Fails the build on a broken internal link or anchor.
+      plugins: [starlightLinksValidator()],
       title: 'RuaLens Docs',
       description: 'Documentation of RuaLens, the open-source, self-hosted DMARC report analyzer.',
       logo: {
