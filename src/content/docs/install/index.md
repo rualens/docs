@@ -24,7 +24,7 @@ To try RuaLens on your computer first, follow the [quick start](/getting-started
 The whole stack uses about 400 MB of memory when idle; the images take about 1.3 GB of disk. The database grows with
 the number of sending IP addresses and days kept, not with the number of messages: a year of reports for a handful
 of domains takes a few hundred megabytes. Data older than a year is deleted by default, see
-[data retention](/configuration/).
+[data retention](/configuration/variables/#data-retention).
 
 Linux on x86-64 or ARM64 is the usual choice; the images are published for both.
 

@@ -126,7 +126,7 @@ services:
     environment: *settings
 ```
 
-Then run `docker compose up -d`. The [configuration reference](/configuration/) lists every setting.
+Then run `docker compose up -d`. [RuaLens variables](/configuration/variables/) lists every setting.
 
 If `.env` sets `COMPOSE_FILE` (as with [another OIDC provider](/install/sign-in/#using-another-oidc-provider)),
 Compose no longer loads `compose.override.yml` by itself: append it to the list, for example
