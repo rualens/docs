@@ -1,0 +1,128 @@
+---
+// Components of a RuaLens installation, drawn with the theme's colours so it follows light and dark.
+const boxes = [
+  { x: 310, y: 10, w: 140, name: 'Browser', role: 'web UI, API clients' },
+  { x: 150, y: 90, w: 460, name: 'Caddy', role: 'reverse proxy and TLS: app site and auth site' },
+  { x: 40, y: 180, w: 150, name: 'ui', role: 'React web app' },
+  { x: 230, y: 180, w: 150, name: 'api', role: 'REST API /api/v1' },
+  { x: 480, y: 180, w: 240, name: 'Zitadel', role: 'sign-in, users, OIDC' },
+  { x: 40, y: 280, w: 150, name: 'worker', role: 'fetch, parse, enrich' },
+  { x: 290, y: 280, w: 130, name: 'Valkey', role: 'job queue' },
+  { x: 450, y: 280, w: 150, name: 'scheduler', role: 'due sources, alerts' },
+  { x: 230, y: 380, w: 490, name: 'PostgreSQL', role: 'rualens and zitadel databases' },
+  { x: 40, y: 380, w: 150, name: 'Mailboxes, DNS', role: 'IMAP, Gmail, Microsoft 365', external: true },
+];
+const arrows = [
+  { d: 'M380 50 V90' },
+  { d: 'M200 138 L130 180' },
+  { d: 'M305 138 V180', label: '/api', lx: 312, ly: 164 },
+  { d: 'M600 138 V180', label: 'auth site', lx: 607, ly: 164 },
+  { d: 'M380 204 H480', label: 'tokens', lx: 404, ly: 198, dashed: true },
+  { d: 'M355 228 V280', label: 'jobs', lx: 362, ly: 262 },
+  { d: 'M270 228 V380' },
+  { d: 'M190 304 H290' },
+  { d: 'M450 304 H420' },
+  { d: 'M525 328 V380' },
+  { d: 'M680 228 V380' },
+  { d: 'M180 328 L232 380' },
+  { d: 'M115 328 V380' },
+];
+---
+
+<figure class="arch not-content">
+  <svg viewBox="0 0 760 440" role="img" aria-labelledby="arch-title arch-desc">
+    <title id="arch-title">Components of a RuaLens installation</title>
+    <desc id="arch-desc">
+      The browser reaches Caddy, which serves the ui, routes /api to the api and the auth site to Zitadel. The api checks
+      Zitadel tokens and queues jobs in Valkey. The scheduler queues due work in Valkey; the worker runs it, reading
+      mailboxes and DNS. The api, worker, scheduler and Zitadel store their data in PostgreSQL.
+    </desc>
+    <defs>
+      <marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="head"></path>
+      </marker>
+    </defs>
+    {
+      arrows.map((a) => (
+        <g>
+          <path d={a.d} class:list={['line', { dashed: a.dashed }]} marker-end="url(#arch-arrow)" />
+          {a.label && (
+            <text x={a.lx} y={a.ly} class="label">
+              {a.label}
+            </text>
+          )}
+        </g>
+      ))
+    }
+    {
+      boxes.map((b) => (
+        <g>
+          <rect x={b.x} y={b.y} width={b.w} height={b.y === 10 ? 40 : 48} rx="10" class:list={['box', { external: b.external }]} />
+          <text x={b.x + b.w / 2} y={b.y + (b.y === 10 ? 18 : 21)} class="name">
+            {b.name}
+          </text>
+          <text x={b.x + b.w / 2} y={b.y + (b.y === 10 ? 33 : 38)} class="role">
+            {b.role}
+          </text>
+        </g>
+      ))
+    }
+  </svg>
+</figure>
+
+<style>
+  .arch {
+    margin: 1.5rem 0;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--__sl-font);
+  }
+
+  .box {
+    fill: var(--sl-color-bg-nav);
+    stroke: var(--sl-color-gray-5);
+    stroke-width: 1.2;
+  }
+
+  .external {
+    fill: none;
+    stroke-dasharray: 5 4;
+  }
+
+  .name {
+    fill: var(--sl-color-white);
+    font-size: 14px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  .role {
+    fill: var(--sl-color-gray-3);
+    font-size: 12px;
+    text-anchor: middle;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--sl-color-accent);
+    stroke-width: 1.5;
+  }
+
+  .dashed {
+    stroke-dasharray: 5 4;
+  }
+
+  .head {
+    fill: var(--sl-color-accent);
+  }
+
+  .label {
+    fill: var(--sl-color-gray-3);
+    font-size: 12px;
+    font-family: var(--__sl-font-mono);
+  }
+</style>
