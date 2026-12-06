@@ -15,6 +15,11 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://docs.rualens.app%{REQUEST_URI} [R=301,L]
+
+  # Add the trailing slash of folders here: Apache's own redirect behind the OVH proxy names port 443 in the URL.
+  RewriteCond %{HTTP_HOST} ^docs\.rualens\.app$ [NC]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^(.*[^/])$ https://docs.rualens.app/$1/ [R=301,L]
 </IfModule>
 
 # ---------- Types and compression ----------
@@ -58,5 +63,7 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
   Header always set X-Frame-Options "DENY"
-  Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+  # Sent on every response: the OVH proxy terminates TLS, so Apache cannot tell HTTPS apart, and browsers ignore the
+  # header over plain HTTP.
+  Header always set Strict-Transport-Security "max-age=31536000"
 </IfModule>
