@@ -42,10 +42,11 @@ pnpm apache    # dist/ served by Apache with its .htaccess, like production (Doc
 ## CI
 
 - `ci.yml`: build (with `starlight-links-validator`, so a broken internal link fails it), `pnpm audit --prod`,
-  zizmor; the `ci` job sums up the results and is the check to require. On `main` it then calls `deploy.yml`.
-- `deploy.yml` mirrors the run's `dist/` artifact to the hosting over SFTP with `lftp mirror --reverse --delete`,
+  zizmor; the `ci` job sums up the results and is the check to require.
+- On `main`, its `deploy` job mirrors the run's `dist/` artifact to the hosting over SFTP with `lftp mirror --reverse --delete`,
   using the secrets and the `SFTP_PATH` variable of the `production` environment. It refuses a non-empty folder
-  without the `.rualens-docs` marker (`public/.rualens-docs`): never remove the marker or that check.
+  without the `.rualens-docs` marker (`public/.rualens-docs`): never remove the marker or that check. It stays a
+  job of `ci.yml`: a reusable workflow would not receive the environment's secrets without `secrets: inherit`.
 - Actions are pinned to a commit SHA with the version in a comment. Workflows must pass zizmor.
 
 ## Licenses

@@ -52,7 +52,7 @@ headers must work with no CSP violation in the browser console.
 
 `ci.yml` runs on pull requests and on `main`: it builds the site (a broken internal link fails the build), audits the
 production dependencies and checks the workflows with zizmor. The `ci` job sums up the results and is the check to
-require. On `main`, once every check passed, it calls `deploy.yml`, which mirrors the `dist/` built by that run to the
+require. On `main`, once every check passed, its `deploy` job mirrors the `dist/` built by that run to the
 site's folder over SFTP and deletes the files that are no longer in it. One deployment runs at a time.
 
 The deployment only writes to an empty folder or to one holding the `.rualens-docs` marker that every build contains,
