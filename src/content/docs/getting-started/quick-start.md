@@ -90,7 +90,8 @@ To have reports imported every day, connect the mailbox that the `rua` address o
 
 1. Open **Sources** and select **Add source**.
 2. Choose the kind of source: **IMAP mailbox** works with any mailbox that has a username and password. Gmail and
-   Microsoft 365 appear once their apps are set up on the server, see [Installation](/install/).
+   Microsoft 365 appear once their apps are set up on the server, see
+   [Mailbox connectors](/install/mailbox-connectors/).
 3. For IMAP, enter the server, port, username and password, and the folder to read (the inbox by default).
 4. Save. The first check starts right away; the source then checks the mailbox once a day.
 
