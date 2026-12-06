@@ -14,7 +14,8 @@ export default defineConfig({
   integrations: [
     starlight({
       // Fails the build on a broken internal link or anchor.
-      plugins: [starlightLinksValidator()],
+      // Links to http://localhost:8080 in the guides are meant for the reader's own machine.
+      plugins: [starlightLinksValidator({ errorOnLocalLinks: false })],
       title: 'RuaLens Docs',
       description: 'Documentation of RuaLens, the open-source, self-hosted DMARC report analyzer.',
       logo: {
