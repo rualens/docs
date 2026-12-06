@@ -20,6 +20,9 @@ async function latestTag() {
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'rualens-docs-ci' };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers });
+  if (res.status === 404) {
+    throw new Error(`no release of ${repo} visible: while the repository is private, set GITHUB_TOKEN to a token that can read it (RUALENS_READ_TOKEN in CI)`);
+  }
   if (!res.ok) throw new Error(`GitHub API: ${res.status} ${await res.text()}`);
   return (await res.json()).tag_name;
 }
