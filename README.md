@@ -43,6 +43,10 @@ for it:
 3. Update the current pages for the new release, marking what it adds or changes with a `:::note[Added in v0.8]`
    or `:::note[Changed in v0.8]` aside.
 
+4. The API reference exists for the current version only: add the archived slug to the redirect of
+   `/<slug>/api/reference/` in `public/.htaccess`, which sends the version picker to that version's API page, and run
+   `pnpm sync-openapi`.
+
 Archived pages only receive fixes. Patch releases are not archived.
 
 ## Structure
