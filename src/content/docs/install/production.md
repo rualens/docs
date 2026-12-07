@@ -58,6 +58,7 @@ RUALENS_ADMIN_EMAIL=you@example.com
 | `auto` (default) | Caddy obtains and renews them from Let's Encrypt. The names must be public and ports 80 or 443 reachable from the internet. |
 | `internal` | Signed by a local certificate authority that Caddy creates and keeps in the `caddy-data` volume. For internal networks and testing: browsers warn until you trust its root certificate. |
 | `custom` | Your own certificate: put the full chain in `deploy/certs/cert.pem` and the key in `deploy/certs/key.pem`. It must cover both host names (several names or a wildcard). After renewing it, run `docker compose restart proxy`. |
+| `external` | None: another reverse proxy in front terminates TLS (see [Behind an existing reverse proxy](#behind-an-existing-reverse-proxy)). Added in v0.7. |
 
 ### Trust the local authority
 
@@ -134,45 +135,84 @@ Compose no longer loads `compose.override.yml` by itself: append it to the list,
 
 ## Behind an existing reverse proxy
 
-If another reverse proxy (nginx, Traefik, a load balancer) already receives HTTPS for the server, keep the
-`https://` URLs in `.env`, with `ZITADEL_EXTERNALSECURE=true` and `ZITADEL_EXTERNALPORT=443`.
-
-:::caution[Known issue in 0.6]
-Forwarding plain HTTP to the `proxy` service does not work in RuaLens 0.6: with `https://` URLs, Caddy answers
-plain HTTP with a redirect to HTTPS, so the requests loop. This is tracked in
-[rualens/rualens#247](https://github.com/rualens/rualens/issues/247). Until it is fixed, forward HTTPS to Caddy
-as below.
+:::note[Changed in v0.7]
+RuaLens 0.7 adds `PROXY_TLS=external`. In 0.6, forwarding plain HTTP looped on redirects to HTTPS, and the proxy in
+front had to forward HTTPS to Caddy (see the [v0.6 page](/0.6/install/production/#behind-an-existing-reverse-proxy)).
+A stack set up that way keeps working; to switch, apply the settings below and remove the `ports` override of the
+`proxy` service.
 :::
 
-1. Set `PROXY_TLS=internal`, so Caddy serves both host names with certificates from its local authority, and
-   `PROXY_HTTPS_PORT=443`.
-2. When your proxy runs on the same host and already listens on 443, publish Caddy's HTTPS port on a local port
-   instead, in `compose.override.yml` (this needs Compose 2.24.4 or later):
+When another reverse proxy (nginx, Traefik, a load balancer) already holds port 443, let it terminate TLS and forward
+plain HTTP to RuaLens. In `.env`, keep the `https://` URLs and set:
 
-   ```yaml
-   services:
-     proxy:
-       ports: !override
-         - "127.0.0.1:8443:443"
-   ```
+```sh
+RUALENS_PUBLIC_URL=https://dmarc.example.com
+AUTH_PUBLIC_URL=https://auth.example.com
+PROXY_TLS=external
+PROXY_HTTP_PORT=8080
+ZITADEL_DOMAIN=auth.example.com
+ZITADEL_EXTERNALPORT=443
+ZITADEL_EXTERNALSECURE=true
+ZITADEL_PUBLIC_SCHEME=https
+```
 
-3. In your proxy, forward both host names to `https://127.0.0.1:8443` (or the server running RuaLens), keeping the
-   original `Host` header and sending it as TLS server name. Trust Caddy's root certificate (see
-   [Trust the local authority](#trust-the-local-authority)) or turn off certificate verification for this hop only.
+With `PROXY_TLS=external`, the `proxy` service serves both host names over plain HTTP on `PROXY_HTTP_PORT`, without
+redirecting to HTTPS, while the URLs keep `https://`. Configure the proxy in front to:
 
-For example with nginx, for both server names:
+- forward both host names to `PROXY_HTTP_PORT` of the server running RuaLens, keeping the original `Host` header;
+- set `X-Forwarded-Proto: https` and `X-Forwarded-For`;
+- allow HTTP/1.1 upgrades and long requests: uploading report archives can take a while.
+
+RuaLens trusts the `X-Forwarded-*` headers only from private networks. If the proxy reaches RuaLens from another
+address, list its addresses or CIDR ranges, separated by spaces, in `PROXY_TRUSTED_PROXIES`.
+
+:::caution
+Only the proxy in front may reach `PROXY_HTTP_PORT`: it serves RuaLens without TLS. Block it in the firewall, or,
+when the proxy runs on the same server, publish it on the loopback address only, in `compose.override.yml` (this
+needs Compose 2.24.4 or later):
+
+```yaml
+services:
+  proxy:
+    ports: !override
+      - "127.0.0.1:8080:8080"
+```
+:::
+
+For example with nginx on the same server, for both host names (the certificate must cover both):
 
 ```nginx
-location / {
-    proxy_pass https://127.0.0.1:8443;
-    proxy_set_header Host $host;
-    proxy_ssl_server_name on;
-    proxy_ssl_name $host;
-    proxy_ssl_trusted_certificate /etc/nginx/rualens-root.crt;
-    proxy_ssl_verify on;
-    proxy_http_version 1.1;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto https;
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    server_name dmarc.example.com auth.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name dmarc.example.com auth.example.com;
+    ssl_certificate     /etc/ssl/rualens/fullchain.pem;
+    ssl_certificate_key /etc/ssl/rualens/privkey.pem;
+
+    client_max_body_size 100m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
 }
 ```
 

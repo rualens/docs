@@ -17,9 +17,10 @@ After changing `.env`, run `docker compose up -d`: Compose recreates the contain
 | --- | --- | --- |
 | `RUALENS_PUBLIC_URL` | `http://localhost:8080` | URL of RuaLens, such as `https://dmarc.example.com`. Also read by the proxy. |
 | `AUTH_PUBLIC_URL` | `http://auth.localhost:8080` | URL of the bundled Zitadel, such as `https://auth.example.com`. It becomes `RUALENS_OIDC_ISSUER`. |
-| `PROXY_HTTP_PORT` | `8080` | Host port of plain HTTP. `80` in production, where it redirects to HTTPS. |
+| `PROXY_HTTP_PORT` | `8080` | Host port of plain HTTP. `80` in production, where it redirects to HTTPS; with `PROXY_TLS=external`, the port the proxy in front forwards to. |
 | `PROXY_HTTPS_PORT` | `8443` | Host port of the `https://` URLs, `443` in production. Caddy listens on the same port inside the container. Unused with `http://` URLs. |
-| `PROXY_TLS` | `auto` | Certificates of the `https://` URLs: `auto` (Let's Encrypt, for public names), `internal` (Caddy's own certificate authority) or `custom` (`cert.pem` and `key.pem` in `deploy/certs`). See [Choose the certificates](/install/production/#3-choose-the-certificates). |
+| `PROXY_TLS` | `auto` | Certificates of the `https://` URLs: `auto` (Let's Encrypt, for public names), `internal` (Caddy's own certificate authority), `custom` (`cert.pem` and `key.pem` in `deploy/certs`) or, since v0.7, `external` (a reverse proxy in front terminates TLS; Caddy serves plain HTTP on `PROXY_HTTP_PORT`). See [Choose the certificates](/install/production/#3-choose-the-certificates). |
+| `PROXY_TRUSTED_PROXIES` | Private networks | With `PROXY_TLS=external`: addresses or CIDR ranges, separated by spaces, of the proxy in front, whose `X-Forwarded-*` headers are trusted. Added in v0.7. See [Behind an existing reverse proxy](/install/production/#behind-an-existing-reverse-proxy). |
 
 ## Zitadel
 
