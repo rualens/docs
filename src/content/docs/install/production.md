@@ -45,7 +45,10 @@ RUALENS_ADMIN_EMAIL=you@example.com
 - `ZITADEL_DOMAIN` must be the host of `AUTH_PUBLIC_URL`. It is fixed when Zitadel first starts: changing the host
   name later makes Zitadel answer "Instance not found". Switching an existing stack from HTTP to HTTPS on the same
   host names only needs the settings above: `bootstrap` moves the existing users to the new issuer URL, so they keep
-  their organizations.
+  their organizations. Zitadel keeps sending sign-in to the login page of the old URL, though, so the old URL must
+  still lead to the new one: this works from `http://` without a port, which redirects to HTTPS, but not from a
+  test port such as `:8080` ([rualens/rualens#260](https://github.com/rualens/rualens/issues/260)). In that case,
+  start with the final URLs on a new stack.
 - `RUALENS_ADMIN_EMAIL` and `RUALENS_ADMIN_PASSWORD` create the first administrator when Zitadel first starts.
   Changing them later has no effect; manage users in the Zitadel console at `<AUTH_PUBLIC_URL>/ui/console`.
 

@@ -34,8 +34,8 @@ These settings describe how browsers reach Zitadel, and must agree with `AUTH_PU
 | `ZITADEL_PUBLIC_SCHEME` | `http` | `https` when `AUTH_PUBLIC_URL` uses `https`. |
 
 Zitadel stores its domain when it first starts: changing the host name later makes it answer "Instance not found".
-Switching from HTTP to HTTPS on the same host names only needs these settings and the URLs (see
-[Set the URLs](/install/production/#2-set-the-urls)).
+Switching from HTTP to HTTPS on the same host names only needs these settings and the URLs, as long as the old URL
+had no port (see [Set the URLs](/install/production/#2-set-the-urls)).
 
 ## Sign-in mode
 
