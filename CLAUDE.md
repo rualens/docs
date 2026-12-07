@@ -22,7 +22,7 @@ pnpm check:config  # configuration reference vs RUALENS_* variables of the lates
 ## Architecture
 
 - Astro + Starlight, static output with the `directory` build format (`/install/` is `install/index.html`). No
-  client-side JavaScript beyond Starlight's own; search is Pagefind, built at build time.
+  client-side JavaScript beyond Starlight's and its plugins' own; search is Pagefind, built at build time.
 - `src/content/docs/`: the pages, one folder per sidebar section (`getting-started`, `install`, `upgrade`,
   `configuration`, `guide`, `api`). The sidebar in `astro.config.mjs` autogenerates each section from its folder;
   each section starts with its `index.md`.
@@ -36,6 +36,15 @@ pnpm check:config  # configuration reference vs RUALENS_* variables of the lates
 - `src/styles/theme.css`: the brand tokens of the website mapped to Starlight's `--sl-color-*` variables, for light
   and dark. The header is dark in both themes, like the website's. The tokens come from `src/styles/global.css` of
   the website (colours from `docs/brand` in the main repo): keep the two in step.
+- Versions (`starlight-versions`): the pages in `src/content/docs/` document the latest minor release of RuaLens
+  (`current.label` in `astro.config.mjs`); each older minor release is archived under `src/content/docs/<x.y>/`,
+  with its images in `src/assets/**/<x.y>/` and its sidebar in `src/content/versions/<x.y>.json`, and is served under
+  `/<x.y>/`. Archives are generated, never written by hand, and only receive fixes; new content goes to the current
+  pages. What a minor release adds or changes is marked in the current pages with an aside, `:::note[Added in
+  v0.7]` or `:::note[Changed in v0.7]`; the asides of a release are removed when the next release archives it.
+- At each minor release, before updating any page for it: add the release being replaced at the top of `versions`
+  (`{ slug: '0.7', label: 'v0.7' }`), set `current.label` to the new release, run `pnpm build` (it archives the
+  current pages once), and commit the generated files. Patch releases are not archived.
 - `src/assets/` and `public/`: logo and favicons copied from `docs/brand` and `ui/public` of the main repo.
 - Accessibility: Lighthouse accessibility must score 100 in light and dark; status colours are always paired with an
   icon or a label.

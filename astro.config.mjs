@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
+import starlightVersions from 'starlight-versions';
 import cspHashes from './integrations/csp-hashes.mjs';
 
 export default defineConfig({
@@ -15,7 +16,15 @@ export default defineConfig({
     starlight({
       // Fails the build on a broken internal link or anchor.
       // Links to http://localhost:8080 in the guides are meant for the reader's own machine.
-      plugins: [starlightLinksValidator({ errorOnLocalLinks: false })],
+      plugins: [
+        // The current pages document the latest release; each archived minor release is served under
+        // its own path. Adding a version here archives the current pages at the next build.
+        starlightVersions({
+          current: { label: 'v0.7' },
+          versions: [{ slug: '0.6', label: 'v0.6' }],
+        }),
+        starlightLinksValidator({ errorOnLocalLinks: false }),
+      ],
       title: 'RuaLens Docs',
       description: 'Documentation of RuaLens, the open-source, self-hosted DMARC report analyzer.',
       logo: {

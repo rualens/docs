@@ -1,0 +1,65 @@
+{
+  "sidebar": [
+    {
+      "label": "Getting started",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "getting-started"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Installation",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "install"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Upgrade and backup",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "upgrade"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Configuration",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "configuration"
+          }
+        }
+      ]
+    },
+    {
+      "label": "User guide",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "guide"
+          }
+        }
+      ]
+    },
+    {
+      "label": "API",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "api"
+          }
+        }
+      ]
+    }
+  ],
+  "excluded": []
+}

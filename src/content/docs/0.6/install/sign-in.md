@@ -1,0 +1,164 @@
+---
+title: Sign-in
+description: Offer sign-in with Google, Microsoft or another provider, use Entra
+  ID or Keycloak directly, and map identity provider groups to roles.
+sidebar:
+  order: 5
+slug: 0.6/install/sign-in
+---
+
+RuaLens signs users in with OpenID Connect. The stack includes [Zitadel](https://zitadel.com), which handles
+accounts, passwords, MFA and passkeys out of the box. You can:
+
+* keep Zitadel and add **"Sign in with Google, Microsoft or another provider"** buttons to its login page;
+* or replace Zitadel with **your own OpenID Connect provider**, such as Entra ID or Keycloak.
+
+Either way, organizations, roles and invitations are kept in RuaLens, and users are created on their first
+sign-in.
+
+## Sign-in providers on the bundled Zitadel
+
+`bootstrap` creates the providers from the `RUALENS_IDP_*` variables in `.env`, and keeps them in sync. Register
+`<AUTH_PUBLIC_URL>/idps/callback` as the redirect URI at each provider, for example
+`https://auth.example.com/idps/callback`, then apply the change:
+
+```sh
+docker compose up -d bootstrap
+```
+
+Users are created on their first sign-in, and an existing user with the same email is linked to the provider.
+
+| Provider | Setup |
+|---|---|
+| **Google** | In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create an OAuth client of type **Web application**. Set `RUALENS_IDP_GOOGLE_CLIENT_ID` and `RUALENS_IDP_GOOGLE_CLIENT_SECRET`. |
+| **Microsoft (Entra ID)** | Create an app registration with a **Web** redirect URI and a client secret. Set `RUALENS_IDP_ENTRA_CLIENT_ID` and `RUALENS_IDP_ENTRA_CLIENT_SECRET`. Set `RUALENS_IDP_ENTRA_TENANT_ID` to admit only your tenant; when empty, any work or school account can sign in. |
+| **Any OIDC provider** (Keycloak, Okta, Authentik…) | Create a confidential client. Set `RUALENS_IDP_OIDC_ISSUER`, `RUALENS_IDP_OIDC_CLIENT_ID`, `RUALENS_IDP_OIDC_CLIENT_SECRET` and the button label `RUALENS_IDP_OIDC_NAME`; `RUALENS_IDP_OIDC_SCOPES` if it needs other scopes than `openid profile email`. |
+
+With `RUALENS_IDP_ONLY=true` the username and password form is hidden, so everyone signs in through a provider.
+Sign in once with a provider account for the administrator first.
+
+Removing a provider's variables takes it off the login page but keeps it in Zitadel, so linked accounts survive if
+it comes back. Providers added by hand in the Zitadel console are left alone.
+
+### A provider on your own network
+
+Zitadel refuses to connect to private and loopback addresses. A provider on your network, such as a Keycloak on the
+LAN, needs a shorter deny list in `compose.override.yml`, keeping the ranges you do not use:
+
+```yaml
+services:
+  zitadel-api:
+    environment:
+      # Zitadel's default list without 10.0.0.0/8, where the provider runs.
+      ZITADEL_HTTPCLIENT_DENYLIST: "localhost,0.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.168.0.0/16,198.18.0.0/15,::/128,::1/128,fc00::/7,fe80::/10"
+```
+
+## Using another OIDC provider
+
+RuaLens works with any OpenID Connect provider that issues JWT access tokens: Entra ID, Keycloak, Authentik, Okta
+and others. The stack then runs without Zitadel, and only needs the app's host name.
+
+1. Create `.env` with `./setup.sh --external-idp` (or answer `n` at its prompt). In an existing `.env`, uncomment
+   `COMPOSE_FILE=compose.yml:compose.external-idp.yml`.
+2. Set the variables below and run `docker compose up -d`.
+
+This needs Compose 2.24.4 or later. The Zitadel services and the auth site are disabled, and `AUTH_PUBLIC_URL` and
+the `ZITADEL_*` settings are ignored. With `COMPOSE_FILE` set, append `compose.override.yml` to the list if you use
+one.
+
+| Variable | Value |
+|---|---|
+| `RUALENS_OIDC_ISSUER` | The issuer URL |
+| `RUALENS_OIDC_CLIENT_ID` | A public client using PKCE, with the redirect URI `<RUALENS_PUBLIC_URL>/auth/callback` |
+| `RUALENS_OIDC_AUDIENCES` | Extra accepted `aud` values, if the access token's audience is not the client id |
+| `RUALENS_OIDC_SCOPES` | Scopes the web app requests, for example to get an access token for RuaLens |
+| `RUALENS_OIDC_TRUST_EMAIL` | `true` if the provider only issues verified emails but does not send `email_verified` |
+
+The user's email and name are read from the access token and, when the provider accepts that token there, from its
+userinfo endpoint. Invitations are matched on verified emails only.
+
+Google cannot be used directly: its access tokens are opaque, so RuaLens cannot check that they were issued for it,
+and a browser app cannot keep the client secret Google requires. Add Google to the bundled Zitadel instead, as
+above.
+
+### Entra ID
+
+1. In the [Microsoft Entra admin center](https://entra.microsoft.com), create an app registration with a
+   **Single-page application** redirect URI `<RUALENS_PUBLIC_URL>/auth/callback`.
+2. Under **Expose an API**, set the Application ID URI (`api://<client id>`) and add a scope named `access`.
+3. In the **Manifest**, set `"requestedAccessTokenVersion": 2`, so access tokens carry the same issuer as the
+   discovery document.
+4. Under **Token configuration**, add the optional claims `email` and `upn` to the access token.
+5. Set:
+
+   ```sh
+   RUALENS_OIDC_ISSUER=https://login.microsoftonline.com/<tenant id>/v2.0
+   RUALENS_OIDC_CLIENT_ID=<client id>
+   RUALENS_OIDC_SCOPES="openid profile email offline_access api://<client id>/access"
+   RUALENS_OIDC_TRUST_EMAIL=true
+   ```
+
+Entra ID does not send `email_verified`. With `RUALENS_OIDC_TRUST_EMAIL=true` the emails of your tenant are trusted,
+which is right for a single-tenant app; leave it off when guests or other tenants can sign in.
+
+### Keycloak
+
+1. In your realm, create an OpenID Connect client with **Client authentication** off, **Standard flow** on and the
+   PKCE method `S256`. Set the redirect URI to `<RUALENS_PUBLIC_URL>/auth/callback` and the web origin to
+   `<RUALENS_PUBLIC_URL>`.
+2. Access tokens get the audience `account` by default. Add an **Audience** mapper to the client's dedicated scope
+   with the client itself as included audience, or set `RUALENS_OIDC_AUDIENCES=account`.
+3. Set:
+
+   ```sh
+   RUALENS_OIDC_ISSUER=https://<keycloak host>/realms/<realm>
+   RUALENS_OIDC_CLIENT_ID=<client id>
+   ```
+
+## Roles from groups
+
+Organization owners can grant roles to the groups of the identity provider, under **Settings → Groups & tokens**:
+every member of a mapped group becomes a member of the organization with the mapped role, and the highest role wins
+when several groups are mapped.
+
+* The groups are read from the `RUALENS_OIDC_GROUPS_CLAIM` claim (default `groups`) of the access token and of
+  userinfo at sign-in, and again every hour while the user is active. A change to the mappings applies at once to
+  everyone whose groups are known.
+* The claim may be a list, a single string or an object whose keys are the groups (such as Zitadel's
+  `urn:zitadel:iam:org:project:roles`). A dotted path reads nested claims, for example `realm_access.roles` for
+  Keycloak realm roles.
+* Memberships from mappings follow the groups: they are updated or removed when the groups change, and cannot be
+  edited by hand. Manual memberships (the creator of an organization, accepted invitations) are never changed.
+* The last owner of an organization is never removed or demoted by a mapping.
+
+### Through the bundled Zitadel
+
+The groups that Google, Microsoft or another provider sends at sign-in are forwarded to RuaLens automatically.
+`bootstrap` installs Zitadel actions that send each external sign-in to the API, and RuaLens adds the groups of the
+user's last external sign-in to the `groups` claim of the tokens Zitadel issues.
+
+* `RUALENS_IDP_GROUPS_CLAIM` (default `groups`) names the claim the providers send the groups in; set up the
+  providers as below.
+* Zitadel reaches the API over an internal network in `198.51.100.0/24`, a range reserved for documentation that
+  Zitadel does not refuse. Change it with `RUALENS_ACTIONS_SUBNET` if it clashes, for example with a second stack on
+  the same host.
+* Users who signed in before the actions were installed get their groups at their next sign-in.
+* To see which claims a provider sends, set `RUALENS_LOG_LEVEL=debug` and look for `identity provider sign-in` in the
+  API logs (`docker compose logs api`): it lists the claim names and how many groups were found.
+
+### Entra ID groups
+
+Under **Token configuration**, add a groups claim for the access token, and through the bundled Zitadel for the ID
+token as well. Entra ID puts at most 200 groups in a token; beyond that it sends a reference instead, and RuaLens
+keeps the user's memberships unchanged.
+
+* Choose **Groups assigned to the application** and assign the relevant groups to the enterprise application to stay
+  below the limit. Assigning groups needs Entra ID P1 or P2, and without assigned groups the claim is left out.
+* Otherwise choose **Security groups**, or **All groups** for Microsoft 365 groups.
+* The claim holds group object ids: map the ids, not the names.
+
+### Keycloak groups
+
+Add a **Group Membership** mapper to the client's dedicated scope with the token claim name `groups`, **Full group
+path** off, and **Add to access token** and **Add to userinfo** on. To map realm roles instead, set
+`RUALENS_OIDC_GROUPS_CLAIM=realm_access.roles`.

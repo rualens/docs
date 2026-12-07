@@ -1,0 +1,103 @@
+---
+title: Domains
+description: The domains of an organization, their DNS checks, SPF analysis, DNS
+  history and the policy rollout from none to reject.
+sidebar:
+  order: 5
+slug: 0.6/guide/domains
+---
+
+## The domain list
+
+Domains are added on their own when their first report arrives. Add one ahead of time with **Add domain** to check
+its DNS records before any report comes in.
+
+![The Domains page with an Add domain button, a search box and four domains, each with its DMARC policy, pass rate, a trend line, messages over 30 days, the time of the last report and a status: Healthy for lumen-outfitters.example and lumenshop.example, Low pass rate for lumen-events.example and lumen.example.](../../../../assets/guide/0.6/domains.png)
+
+Each row shows the published policy, the DMARC pass rate with its trend, the messages of the last 30 days, the last
+report and a status: **Healthy**, **Low pass rate**, **No recent reports** or **No connected source**, when no
+source receives the domain's reports. Deleting a domain, from its menu, deletes its reports as well.
+
+## A domain
+
+A domain's page starts with five cards, one per DNS check, and the buttons to open the dashboard on this domain and
+to run **Check DNS** now. RuaLens checks the DNS records of every domain every six hours by default.
+
+| Card | What it checks |
+| --- | --- |
+| **DMARC** | The record exists and is valid, its policy and alignment, and whether a source reads the `rua` address. |
+| **SPF** | The number of DNS lookups, out of the 10 receivers allow, the void lookups and how the record ends. |
+| **DKIM** | The keys of the selectors seen in reports, and their strength. |
+| **MTA-STS** | Whether inbound TLS is enforced, with MTA-STS and TLS-RPT. |
+| **BIMI** | Whether a logo is published for inboxes that show one; it needs `p=quarantine` or `p=reject`. |
+
+The tabs below hold the details: **Overview**, **DNS records**, **Senders**, **Reports** and **History**.
+
+### Overview
+
+![The overview of lumenshop.example: the five DNS cards (DMARC OK, SPF 2/10, DKIM 2 keys, MTA-STS and BIMI not set up), the tabs, and the policy rollout at step 3 of 5, Quarantine 50% since Nov 15, 2026, ready for the next step, with the record to publish for quarantine 100%.](../../../../assets/guide/0.6/domain-overview.png)
+
+The overview shows the [policy rollout](#policy-rollout), the domain's figures and pass rates over the period, where
+dashed vertical lines mark DNS changes, and the **findings**: every problem or note the DNS checks found, marked
+**warning** or **info**. A domain that no source receives reports for gets a box to add the mailbox its `rua`
+address points to, or to link the domain to an existing source.
+
+### DNS records
+
+The records as published, looked up live, each with a **Copy** button and its findings:
+
+![The DNS records tab of lumen-outfitters.example: the five DNS cards, then the DMARC record v=DMARC1; p=reject with rua and ruf addresses, and a table explaining each tag with its value and meaning.](../../../../assets/guide/0.6/domain-dns.png)
+
+* **DMARC**: every tag with its value, its default when absent, and its meaning. RuaLens also checks that the report
+  addresses accept the reports: a `rua` or `ruf` address on another domain needs that domain to publish a
+  `_report._dmarc` authorization record, or receivers do not send the reports.
+* **SPF**: the record and the tree of its includes, with the DNS lookups each one costs. Receivers stop evaluating
+  SPF after 10 lookups and treat the result as an error, so the tree shows where they go.
+* **DKIM**: the keys of the selectors seen in reports of the last 90 days, with their type and size. A selector that
+  reports do not show yet can be added by hand under the list.
+* **MTA-STS and TLS-RPT**: the records, and a summary of the TLS reports of the domain. RuaLens says when TLS reports
+  go to an address no source reads.
+* **BIMI**: the record and, when one is published, the logo and its checks.
+
+![The SPF lookups of lumen-outfitters.example: 6 of 10 DNS lookups and 0 of 2 void lookups, and the tree of the record's includes, from \_spf.google.com with its three netblocks to sendgrid.net and mail.zendesk.com, each with its record and its lookups; below, the DKIM keys with a warning for a 1,024-bit key.](../../../../assets/guide/0.6/domain-spf.png)
+
+### Senders and Reports
+
+The **Senders** tab lists the services and servers sending as this domain, as on the [Senders](/0.6/guide/senders/)
+page. The **Reports** tab lists its aggregate reports, the latest first.
+
+### History
+
+Every change the periodic checks found in the DMARC, SPF, DKIM, MTA-STS, TLS-RPT and BIMI records, with the old and
+the new value. The **DNS record change** [alert rule](/0.6/guide/alerts/#alert-rules) notifies these changes.
+
+![The History tab of lumenshop.example: the DMARC record changed on Nov 15, 2026 from p=none to p=quarantine; pct=50, and the first values seen of the DKIM, BIMI, TLS-RPT, MTA-STS and SPF records.](../../../../assets/guide/0.6/domain-history.png)
+
+## Policy rollout
+
+DMARC protects a domain only once its policy asks receivers to quarantine or reject failing mail. Moving there too
+fast blocks your own mail, so RuaLens moves each domain through five steps:
+
+| Step | Policy |
+| --- | --- |
+| Monitor | `p=none` |
+| Quarantine 25% | `p=quarantine; pct=25` |
+| Quarantine 50% | `p=quarantine; pct=50` |
+| Quarantine 100% | `p=quarantine` |
+| Reject | `p=reject` |
+
+The rollout card shows the current step and since when, and whether the domain is ready for the next one. A domain is
+ready when, over the last 30 days:
+
+* the approved senders pass DMARC for at least 98% of their mail;
+* failing mail from senders that look legitimate but are not approved stays below 1% of the messages;
+* the current policy has applied long enough for reports to show its effect.
+
+Until then, **Before the next step** lists what blocks it, with a link to fix it, usually on the
+[Senders](/0.6/guide/senders/) page. When the domain is ready, the card gives the DMARC record to publish for the next
+step. Publish it at your DNS provider: the rollout moves on after the next DNS check finds it. The
+**Ready for the next policy step** alert rule tells you when a domain is ready.
+
+![The policy rollout of lumen-events.example, not ready yet: at monitor for 25 days, 3,260 messages, no approved senders and 794 failing messages from unapproved senders that look legitimate; two blockers ask to approve senders on the Senders page, and the record for quarantine 25% is suggested once they are resolved.](../../../../assets/guide/0.6/domain-blockers.png)
+
+Subdomains follow the domain's policy unless the record sets `sp=` for them.

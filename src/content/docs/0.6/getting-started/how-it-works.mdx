@@ -1,0 +1,59 @@
+---
+title: How RuaLens works
+description: The components of a RuaLens installation and how a report travels
+  from a mailbox to the dashboard.
+sidebar:
+  order: 3
+slug: 0.6/getting-started/how-it-works
+---
+
+import ArchitectureDiagram from '../../../../components/ArchitectureDiagram.astro';
+
+RuaLens runs as a set of containers started by Docker Compose. Its own code is two images: **core**, a single Go
+binary that runs as the API, the worker and the scheduler, and **ui**, the web app. The other containers are
+open-source services it relies on.
+
+<ArchitectureDiagram />
+
+| Component | Role |
+|---|---|
+| **Caddy** | Reverse proxy. Serves two sites: the app (for example `dmarc.example.com`) and the sign-in service (`auth.example.com`), and obtains their HTTPS certificates. |
+| **ui** | The web app, a React single-page application. It signs in with OpenID Connect and calls the API. |
+| **api** | The REST API under `/api/v1`, used by the web app and by scripts with an API token. It also imports uploaded reports. |
+| **worker** | Runs background jobs: reading mailboxes, parsing and storing reports, looking up IP addresses and DNS records, sending notifications. Run more workers to read more mailboxes in parallel. |
+| **scheduler** | Queues the work that is due: mailboxes to check, alert rules to evaluate, DNS checks, the weekly digest and data retention. |
+| **Valkey** | The job queue between the scheduler, the API and the workers (a Redis-compatible store). |
+| **PostgreSQL** | Stores everything: one database for RuaLens and one for Zitadel. |
+| **Zitadel** | Sign-in: users, passwords, MFA, passkeys and "Sign in with Google or Microsoft". You can use another OpenID Connect provider instead. |
+
+## From a mailbox to the dashboard
+
+1. **Receivers send reports.** Every day, receivers such as Gmail send an aggregate report about your domain to the
+   address in its DMARC `rua` tag.
+2. **The scheduler queues a check.** Each source (a mailbox) has an interval, once a day by default. When it is due,
+   the scheduler queues a fetch job.
+3. **The worker reads the mailbox.** It reads the new messages over IMAP, the Gmail API or Microsoft Graph, unpacks
+   attachments (`.gz`, `.zip`, nested emails) and finds the reports. Then it marks, moves or deletes the messages as
+   the source is set up.
+4. **Reports are stored.** Each report is checked, de-duplicated (a report sent twice is stored once) and stored with
+   its records in one transaction, together with the daily statistics behind the charts. The original file is kept
+   for download.
+5. **Senders are identified.** New IP addresses are looked up: reverse DNS, and optionally country and network, then
+   matched against a catalog of known email providers.
+6. **You see the result.** The dashboard, the senders and the domain pages read the statistics. Alerts are evaluated
+   every hour and sent by email or webhook.
+
+Uploaded files skip the first three steps: the API stores them right away.
+
+## Organizations and roles
+
+Everything in RuaLens belongs to an **organization**: its domains, sources, members, alert rules and settings.
+A user can belong to several organizations, for example an agency managing several customers, with one role in each:
+
+| Role | Can |
+|---|---|
+| **Viewer** | See every page of the organization |
+| **Admin** | Also import reports; add and change domains, sources, approved senders, alert rules and notification channels; invite members; create API tokens; change the organization's name, logo and brand colour; read the audit log |
+| **Owner** | Also change members' roles and group mappings, set data retention and privacy, and delete the organization |
+
+Users are managed by the sign-in service; RuaLens creates them on their first sign-in.
