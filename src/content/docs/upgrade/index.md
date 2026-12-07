@@ -9,10 +9,15 @@ RuaLens follows [Semantic Versioning](https://semver.org/). Until 1.0, a minor r
 breaking changes, while a patch release (0.6.0 to 0.6.1) only fixes problems. Upgrade one minor release at a time
 or straight to the latest one: the database migrations of every release in between run in order.
 
+A minor release with a breaking change or a step to do by hand has its own page, to read before upgrading past it:
+
+- [Upgrading to v0.7](/upgrade/v0-7/)
+
 ## Before you start
 
-1. Read the [changelog](https://github.com/rualens/rualens/blob/main/CHANGELOG.md) for every release between yours
-   and the new one, in particular its **Changed**, **Removed** and **Security** sections.
+1. Read the upgrade page of every minor release between yours and the new one (listed above), and the
+   [changelog](https://github.com/rualens/rualens/blob/main/CHANGELOG.md), in particular its **Changed**,
+   **Removed** and **Security** sections.
 2. [Take a backup](/upgrade/backups/). It is the only way back: see [Going back](#going-back).
 3. Check the version you run:
 
@@ -27,7 +32,7 @@ In the `deploy` folder, check out the new release:
 ```sh
 git status
 git fetch --tags
-git checkout v0.6.1
+git checkout v0.7.0
 ```
 
 `git status` must not list modified files. Keep your own settings in `.env` and in files of your own such as
@@ -36,13 +41,13 @@ git checkout v0.6.1
 Compare `.env.example` of the new release with your `.env`, and add any new setting:
 
 ```sh
-git diff v0.5.0 v0.6.1 -- .env.example compose.yml
+git diff v0.6.1 v0.7.0 -- .env.example compose.yml
 ```
 
 Set the new version in `.env`:
 
 ```sh
-RUALENS_VERSION=0.6.1
+RUALENS_VERSION=0.7.0
 ```
 
 Then pull the images and restart the stack:
@@ -85,8 +90,8 @@ RuaLens has no command to undo migrations, and an older release is not made to r
 newer one. To go back, restore the backup taken before the upgrade, with the previous release checked out:
 
 ```sh
-git checkout v0.5.0
+git checkout v0.6.1
 ```
 
-Set `RUALENS_VERSION=0.5.0` in `.env`, then follow [Restore](/upgrade/backups/#restore). Reports and changes that
+Set `RUALENS_VERSION=0.6.1` in `.env`, then follow [Restore](/upgrade/backups/#restore). Reports and changes that
 arrived after the backup are lost.

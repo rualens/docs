@@ -48,6 +48,10 @@ pnpm sync-openapi  # src/openapi/rualens.yaml from the latest release (RUALENS_R
   current pages once), and commit the generated files. Patch releases are not archived.
   The API reference is generated for the current version only: add the archived slug to the redirect of
   `/<x.y>/api/reference/` in `public/.htaccess`, and after the archive run `pnpm sync-openapi`.
+- Upgrade pages: a RuaLens minor release with a breaking change or a step to do by hand gets
+  `src/content/docs/upgrade/v<major>-<minor>.md` ("Upgrading to vX.Y"), in the milestone of that release and listed
+  at the top of `upgrade/index.md`; a release with neither gets none. Check it against `git diff` of `deploy/` and the
+  migrations between the two releases, and run the upgrade on a test stack following the page.
 - `src/assets/` and `public/`: logo and favicons copied from `docs/brand` and `ui/public` of the main repo.
 - API reference: `starlight-openapi` generates `/api/reference/` from `src/openapi/rualens.yaml`, which
   `scripts/sync-openapi.mjs` copies from `core/internal/api/openapi.yaml` of a release and never by hand. The script
