@@ -1,12 +1,17 @@
 ---
 title: API
-description: The RuaLens REST API, its authentication, roles, errors, filters and pagination.
+description: The RuaLens REST API, its authentication, roles, errors, filters and pagination, and where to find each operation.
 sidebar:
   order: 1
 ---
 
 The web interface of RuaLens is built on a REST API, and scripts and other tools can call the same API: to export
 reports on a schedule, feed a dashboard, add domains from a DNS pipeline or upload reports from another system.
+
+The [reference](/api/reference/) lists every operation, with its parameters, request and response bodies, errors and
+the minimum role it needs. It is generated from the OpenAPI 3.1 description of the API, which every RuaLens server
+also serves at `/api/v1/openapi.yaml`, without authentication, for the version it runs. Its license is MIT-0: generate
+clients from it freely.
 
 ## Base URL
 
@@ -34,10 +39,13 @@ The token is either:
 - an **OIDC access token** issued by the identity provider of your RuaLens server to a signed-in user, as the web
   interface sends. Some operations, such as managing members or tokens, accept only this kind.
 
+Each operation of the reference lists the kinds of token it accepts.
+
 ## Roles
 
 An operation of an organization needs a minimum role in it: `viewer`, `admin` or `owner`, each including the ones
-before it (see [Organizations and roles](/getting-started/how-it-works/#organizations-and-roles)). A caller below the role gets `403 forbidden`. A caller who is not a member of the
+before it (see [Organizations and roles](/getting-started/how-it-works/#organizations-and-roles)). The reference gives
+it for each operation. A caller below the role gets `403 forbidden`. A caller who is not a member of the
 organization, or a token of another organization, gets `404 not_found`, so the existence of an organization is never
 revealed.
 

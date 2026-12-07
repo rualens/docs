@@ -33,7 +33,8 @@ A token:
 - acts with its own role, whoever created it, and keeps working when its creator leaves the organization;
 - cannot call the operations that manage people, tokens and the organization itself: the current user, creating
   organizations, changing or deleting the organization, members, invitations, group mappings, API tokens, the
-  organization's settings and the OAuth connection of mailboxes. They answer `403 token_forbidden`.
+  organization's settings and the OAuth connection of mailboxes. They answer `403 token_forbidden`. The
+  [reference](/api/reference/) lists these operations with the `oidc` scheme only.
 
 A request with an unknown, revoked or expired token answers `401`.
 
