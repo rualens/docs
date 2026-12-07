@@ -12,19 +12,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { latestTag, repo } from './rualens-release.mjs';
 
-const repo = 'rualens/rualens';
 const sources = ['core/internal/config', 'core/cmd'];
 const reference = new URL('../src/content/docs/configuration/', import.meta.url);
-
-async function latestTag() {
-  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'rualens-docs-ci' };
-  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`GitHub API: ${res.status} ${await res.text()}`);
-  return (await res.json()).tag_name;
-}
 
 function goFiles(dir) {
   return readdirSync(dir, { recursive: true, withFileTypes: true })
