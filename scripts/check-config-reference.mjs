@@ -4,8 +4,9 @@
 //
 //   node scripts/check-config-reference.mjs
 //
-// GITHUB_TOKEN, when set, authenticates the GitHub API request and the clone, which a private
-// repository needs.
+// GITHUB_TOKEN, when set, authenticates the GitHub API request and the clone. While rualens/rualens is
+// private and the token cannot read it, no release is visible: the check is skipped with a warning
+// and passes. It runs again on its own once the repository is public.
 
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -20,9 +21,7 @@ async function latestTag() {
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'rualens-docs-ci' };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers });
-  if (res.status === 404) {
-    throw new Error(`no release of ${repo} visible: while the repository is private, set GITHUB_TOKEN to a token that can read it (RUALENS_READ_TOKEN in CI)`);
-  }
+  if (res.status === 404) return null;
   if (!res.ok) throw new Error(`GitHub API: ${res.status} ${await res.text()}`);
   return (await res.json()).tag_name;
 }
@@ -34,6 +33,11 @@ function goFiles(dir) {
 }
 
 const tag = process.env.RUALENS_TAG || (await latestTag());
+if (!tag) {
+  const message = `No release of ${repo} is visible (private repository?): configuration reference check skipped. Locally, run it with GITHUB_TOKEN=$(gh auth token).`;
+  console.log(process.env.GITHUB_ACTIONS ? `::warning::${message}` : message);
+  process.exit(0);
+}
 const dir = mkdtempSync(join(tmpdir(), 'rualens-'));
 try {
   const env = { ...process.env };

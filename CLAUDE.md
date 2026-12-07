@@ -45,7 +45,7 @@ pnpm check:config  # configuration reference vs RUALENS_* variables of the lates
 - `ci.yml`: build (with `starlight-links-validator`, so a broken internal link fails it), `pnpm audit --prod`,
   zizmor, and `config-reference`: `scripts/check-config-reference.mjs` fails when a `RUALENS_*` variable read in
   `core/internal/config` or `core/cmd` of the latest RuaLens release is missing from `src/content/docs/configuration/`
-  (it uses the `RUALENS_READ_TOKEN` secret while rualens/rualens is private). It also runs every Monday. The `ci`
+  (while rualens/rualens is private it cannot see the release and is skipped with a warning; no secret gives it access). It also runs every Monday. The `ci`
   job sums up the results and is the check to require. After a RuaLens release, update the configuration pages.
 - On `main`, its `deploy` job mirrors the run's `dist/` artifact to the hosting over SFTP with `lftp mirror --reverse --delete`,
   using the secrets and the `SFTP_PATH` variable of the `production` environment. It refuses a non-empty folder

@@ -58,8 +58,8 @@ jobs:
           advanced-security: false
 
   # The configuration reference must list every RUALENS_* variable of the
-  # latest RuaLens release. RUALENS_READ_TOKEN (read access to the contents of
-  # rualens/rualens) is needed while that repository is private.
+  # latest RuaLens release. While rualens/rualens is private the release is not
+  # visible and the check is skipped with a warning.
   config-reference:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -72,7 +72,7 @@ jobs:
           node-version: 24
       - name: Check the configuration reference
         env:
-          GITHUB_TOKEN: ${{ secrets.RUALENS_READ_TOKEN || github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/check-config-reference.mjs
 
   # Single check to require in branch protection: it passes when every job
