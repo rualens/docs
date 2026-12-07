@@ -17,6 +17,7 @@ pnpm build     # static output in dist/, with the Pagefind search index
 pnpm preview
 pnpm apache    # dist/ served by Apache with its .htaccess, like production (Docker)
 pnpm check:config  # configuration reference vs RUALENS_* variables of the latest release (GITHUB_TOKEN=$(gh auth token))
+pnpm sync-openapi  # src/openapi/rualens.yaml from the latest release (GITHUB_TOKEN=$(gh auth token); RUALENS_REF=<tag or branch>)
 ```
 
 ## Architecture
@@ -46,6 +47,11 @@ pnpm check:config  # configuration reference vs RUALENS_* variables of the lates
   (`{ slug: '0.7', label: 'v0.7' }`), set `current.label` to the new release, run `pnpm build` (it archives the
   current pages once), and commit the generated files. Patch releases are not archived.
 - `src/assets/` and `public/`: logo and favicons copied from `docs/brand` and `ui/public` of the main repo.
+- API reference: `starlight-openapi` generates `/api/reference/` from `src/openapi/rualens.yaml`, which
+  `scripts/sync-openapi.mjs` copies from `core/internal/api/openapi.yaml` of a release and never by hand. The script
+  writes the `x-rualens-min-role` of each operation into its description, since the plugin does not show extensions,
+  and refuses a specification that is not MIT-0. The merged copy always comes from a release tag; a branch
+  (`RUALENS_REF=main`) is only for previews. The end of `theme.css` fixes the plugin's colours that fall below 4.5:1.
 - Accessibility: Lighthouse accessibility must score 100 in light and dark; status colours are always paired with an
   icon or a label.
 
@@ -55,7 +61,8 @@ pnpm check:config  # configuration reference vs RUALENS_* variables of the lates
   zizmor, and `config-reference`: `scripts/check-config-reference.mjs` fails when a `RUALENS_*` variable read in
   `core/internal/config` or `core/cmd` of the latest RuaLens release is missing from `src/content/docs/configuration/`
   (while rualens/rualens is private it cannot see the release and is skipped with a warning; no secret gives it access). It also runs every Monday. The `ci`
-  job sums up the results and is the check to require. After a RuaLens release, update the configuration pages.
+  job sums up the results and is the check to require. After a RuaLens release, update the configuration pages and
+  run `pnpm sync-openapi`.
 - On `main`, its `deploy` job mirrors the run's `dist/` artifact to the hosting over SFTP with `lftp mirror --reverse --delete`,
   using the secrets and the `SFTP_PATH` variable of the `production` environment. It refuses a non-empty folder
   without the `.rualens-docs` marker (`public/.rualens-docs`): never remove the marker or that check. It stays a
@@ -65,7 +72,8 @@ pnpm check:config  # configuration reference vs RUALENS_* variables of the lates
 ## Licenses
 
 The text is CC BY 4.0 (`LICENSE`); code samples and the site's own source code are MIT-0 (`LICENSE-CODE`). Only
-RuaLens itself is AGPL-3.0: never put AGPL code in this repository.
+RuaLens itself is AGPL-3.0: never put AGPL code in this repository. The OpenAPI specification of RuaLens is
+MIT-0, which is why `src/openapi/rualens.yaml` can live here.
 
 ## Visibility
 

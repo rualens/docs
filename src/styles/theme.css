@@ -194,3 +194,18 @@ h1#_top,
   border: 1px solid var(--sl-color-hairline);
   border-radius: 12px;
 }
+
+/* ---------- API reference (starlight-openapi) ---------- */
+/* The plugin's panels and examples use grey backgrounds on which the accent, the red and the syntax
+   colours fall below 4.5:1: lighter panels in light mode, the red used for text, and the background
+   of the other code blocks behind examples. */
+:root[data-theme='light'] .sl-openapi-section-panel {
+  background-color: var(--sl-color-gray-7);
+}
+:root .sl-markdown-content .sl-openapi-key-required,
+:root .sl-markdown-content .sl-openapi-request-body-required {
+  color: var(--sl-color-red-high);
+}
+:root .sl-markdown-content .sl-openapi-example div.expressive-code .frame pre {
+  background-color: var(--ec-codeBg);
+}

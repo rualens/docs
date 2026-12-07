@@ -18,10 +18,16 @@ pnpm build     # static output in dist/, with the Pagefind search index
 pnpm preview   # serve dist/
 pnpm apache    # serve dist/ with Apache and its .htaccess on http://localhost:8088 (needs Docker)
 pnpm check:config  # the configuration reference lists every RUALENS_* variable of the latest release
+pnpm sync-openapi  # copy the OpenAPI specification of the latest release for the API reference
 ```
 
 `pnpm check:config` reads the latest release of rualens/rualens; while that repository is private, it is skipped
 unless run with `GITHUB_TOKEN=$(gh auth token)`. `RUALENS_TAG=v0.6.1` checks another release.
+
+`pnpm sync-openapi` copies `core/internal/api/openapi.yaml` of the latest release to `src/openapi/rualens.yaml`, from
+which [starlight-openapi](https://github.com/HiDeoo/starlight-openapi) generates the pages under `/api/reference/`. It
+also needs `GITHUB_TOKEN` while the repository is private; `RUALENS_REF` picks another tag, or a branch to preview
+unreleased changes. Run both after each RuaLens release.
 
 ## Versions
 
@@ -48,6 +54,7 @@ Archived pages only receive fixes. Patch releases are not archived.
 | `src/components/` | Starlight overrides: header links and footer |
 | `src/data/site.ts` | Public links used by the header and footer |
 | `src/styles/theme.css` | Brand tokens mapped to Starlight's variables, light and dark |
+| `src/openapi/rualens.yaml` | The OpenAPI specification of RuaLens, synced by `pnpm sync-openapi`: do not edit |
 | `src/assets/`, `public/` | Logo and favicons from [`docs/brand`](https://github.com/rualens/rualens/tree/main/docs/brand) |
 
 ## Hosting
@@ -104,4 +111,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Every page has an "Edit page" link to it
 
 The text of the documentation is licensed under [CC BY 4.0](LICENSE). Code samples in the documentation and the
 source code of the site are licensed under [MIT-0](LICENSE-CODE), so you can copy them without attribution.
-RuaLens itself is licensed under the [AGPL-3.0](https://github.com/rualens/rualens/blob/main/LICENSE).
+RuaLens itself is licensed under the [AGPL-3.0](https://github.com/rualens/rualens/blob/main/LICENSE), except its
+OpenAPI specification, copied here as `src/openapi/rualens.yaml`, which is licensed under MIT-0.

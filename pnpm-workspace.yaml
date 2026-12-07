@@ -1,0 +1,4 @@
+overrides:
+  # httpsnippet, used by starlight-openapi at build time, pins a form-data with a known vulnerability
+  # (GHSA-hmw2-7cc7-3qxx). Drop this once httpsnippet requires >=4.0.6.
+  form-data: ^4.0.6
