@@ -10,7 +10,7 @@ sidebar:
 On the server, clone the repository at the release you want to run, and create `.env`:
 
 ```sh
-git clone --branch v0.6.1 https://github.com/rualens/rualens.git
+git clone --branch v0.7.0 https://github.com/rualens/rualens.git
 cd rualens/deploy
 ./setup.sh
 ```
@@ -85,11 +85,11 @@ Use `https://localhost:8443` and `https://auth.localhost:8443` with `PROXY_HTTPS
 pulls a newer release by surprise:
 
 ```sh
-RUALENS_VERSION=0.6.1
+RUALENS_VERSION=0.7.0
 ZITADEL_VERSION=v4.19.5
 ```
 
-Images are tagged with the full version (`0.6.1`), the minor version (`0.6`, which follows its patch releases) and
+Images are tagged with the full version (`0.7.0`), the minor version (`0.7`, which follows its patch releases) and
 `latest`. See [Upgrading](/upgrade/) before changing it.
 
 ## 5. Start
