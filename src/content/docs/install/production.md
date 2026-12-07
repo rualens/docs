@@ -82,6 +82,19 @@ On Windows, import it into "Trusted Root Certification Authorities"; on Linux, c
 Use `https://localhost:8443` and `https://auth.localhost:8443` with `PROXY_HTTPS_PORT=8443`,
 `ZITADEL_EXTERNALPORT=8443`, `ZITADEL_EXTERNALSECURE=true`, `ZITADEL_PUBLIC_SCHEME=https` and `PROXY_TLS=internal`.
 
+### Post-quantum key exchange
+
+With `auto`, `internal` and `custom`, Caddy offers the hybrid post-quantum key exchange X25519MLKEM768 on both host
+names, and browsers that support it (current Chrome, Edge, Firefox and Safari) use it, so that traffic recorded
+today stays protected against decryption by a future quantum computer. The certificates stay classical (ECDSA or
+RSA): browsers do not accept post-quantum certificates yet.
+
+RuaLens offers the same key exchange when it connects to mailboxes, SMTP servers, the Google and Microsoft APIs and
+webhook endpoints, and uses it whenever the server supports it.
+
+With `external`, the proxy in front chooses the key exchange (see
+[Behind an existing reverse proxy](#behind-an-existing-reverse-proxy)).
+
 ## 4. Pin the image version
 
 `.env` ends with the image versions. Set `RUALENS_VERSION` to the release you cloned, so that a restart never
@@ -218,6 +231,10 @@ server {
     }
 }
 ```
+
+The proxy in front also decides whether browsers get the
+[post-quantum key exchange](#post-quantum-key-exchange): nginx built with OpenSSL 3.5 or later offers it by default,
+older versions do not.
 
 ## Backups
 
