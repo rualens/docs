@@ -30,7 +30,7 @@ pnpm sync-openapi  # src/openapi/rualens.yaml from the latest release (RUALENS_R
 - `src/components/`: Starlight overrides. `SocialIcons.astro` adds the Website and Demo links to the header;
   `Footer.astro` adds the website-like footer below Starlight's own (edit link, pagination).
 - `src/data/site.ts`: the public links used by the components.
-- Hosting: Apache on the OVH web hosting (see the README). `public/.htaccess` holds the redirects, caching and
+- Hosting: Apache on the OVH web hosting (see `MAINTAINING.md`). `public/.htaccess` holds the redirects, caching and
   security headers; `integrations/csp-hashes.mjs` writes the hashes of the inline scripts into its CSP after the
   build. Stylesheets are never inlined (`build.inlineStylesheets: 'never'`), so `style-src` needs no hashes. After a
   Starlight upgrade or a change to `.htaccess`, check with `pnpm apache` that nothing is blocked.
