@@ -2,7 +2,7 @@
 // source of the API reference. RUALENS_REF picks another tag, or a branch to preview unreleased
 // changes; the reference that is merged always comes from a release.
 //
-//   GITHUB_TOKEN=$(gh auth token) pnpm sync-openapi
+//   pnpm sync-openapi
 //
 // The specification is MIT-0, unlike the rest of RuaLens (AGPL-3.0), so it can live in this
 // repository.
@@ -15,10 +15,6 @@ const path = 'core/internal/api/openapi.yaml';
 const target = new URL('../src/openapi/rualens.yaml', import.meta.url);
 
 const ref = process.env.RUALENS_REF || (await latestTag());
-if (!ref) {
-  console.error(`No release of ${repo} is visible: while it is private, set GITHUB_TOKEN (GITHUB_TOKEN=$(gh auth token)).`);
-  process.exit(1);
-}
 
 const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(ref)}`, {
   headers: apiHeaders('application/vnd.github.raw+json'),

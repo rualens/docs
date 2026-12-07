@@ -4,9 +4,7 @@
 //
 //   node scripts/check-config-reference.mjs
 //
-// GITHUB_TOKEN, when set, authenticates the GitHub API request and the clone. While rualens/rualens is
-// private and the token cannot read it, no release is visible: the check is skipped with a warning
-// and passes. It runs again on its own once the repository is public.
+// GITHUB_TOKEN is optional: it authenticates the GitHub API request.
 
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -24,24 +22,9 @@ function goFiles(dir) {
 }
 
 const tag = process.env.RUALENS_TAG || (await latestTag());
-if (!tag) {
-  const message = `No release of ${repo} is visible (private repository?): configuration reference check skipped. Locally, run it with GITHUB_TOKEN=$(gh auth token).`;
-  console.log(process.env.GITHUB_ACTIONS ? `::warning::${message}` : message);
-  process.exit(0);
-}
 const dir = mkdtempSync(join(tmpdir(), 'rualens-'));
 try {
-  const env = { ...process.env };
-  if (process.env.GITHUB_TOKEN) {
-    // Passed in the environment, never on the command line or in .git/config.
-    const basic = Buffer.from(`x-access-token:${process.env.GITHUB_TOKEN}`).toString('base64');
-    Object.assign(env, {
-      GIT_CONFIG_COUNT: '1',
-      GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader',
-      GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${basic}`,
-    });
-  }
-  const git = (...args) => execFileSync('git', args, { cwd: dir, env, stdio: ['ignore', 'ignore', 'inherit'] });
+  const git = (...args) => execFileSync('git', args, { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
   git('-c', 'advice.detachedHead=false', 'clone', '--quiet', '--depth=1', '--filter=blob:none', '--sparse', '--branch', tag, `https://github.com/${repo}.git`, '.');
   git('sparse-checkout', 'set', ...sources);
 

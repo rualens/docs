@@ -1,6 +1,6 @@
 // Shared by the scripts that read a release of rualens/rualens on GitHub.
 //
-// GITHUB_TOKEN, when set, authenticates the requests; a private repository needs it.
+// GITHUB_TOKEN is optional: when set, it authenticates the requests, which avoids the rate limit of anonymous ones.
 
 export const repo = 'rualens/rualens';
 
@@ -10,11 +10,9 @@ export function apiHeaders(accept = 'application/vnd.github+json') {
   return headers;
 }
 
-// The tag of the latest release, or null when no release is visible (while the repository is
-// private and the token cannot read it).
+// The tag of the latest release.
 export async function latestTag() {
   const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: apiHeaders() });
-  if (res.status === 404) return null;
   if (!res.ok) throw new Error(`GitHub API: ${res.status} ${await res.text()}`);
   return (await res.json()).tag_name;
 }

@@ -21,12 +21,13 @@ pnpm check:config  # the configuration reference lists every RUALENS_* variable 
 pnpm sync-openapi  # copy the OpenAPI specification of the latest release for the API reference
 ```
 
-`pnpm check:config` reads the latest release of rualens/rualens; while that repository is private, it is skipped
-unless run with `GITHUB_TOKEN=$(gh auth token)`. `RUALENS_TAG=v0.6.1` checks another release.
+`pnpm check:config` reads the latest release of rualens/rualens; `RUALENS_TAG=v0.6.1` checks another release.
+Both scripts accept a `GITHUB_TOKEN` (`GITHUB_TOKEN=$(gh auth token)`) to avoid the rate limit of anonymous GitHub API
+requests.
 
 `pnpm sync-openapi` copies `core/internal/api/openapi.yaml` of the latest release to `src/openapi/rualens.yaml`, from
-which [starlight-openapi](https://github.com/HiDeoo/starlight-openapi) generates the pages under `/api/reference/`. It
-also needs `GITHUB_TOKEN` while the repository is private; `RUALENS_REF` picks another tag, or a branch to preview
+which [starlight-openapi](https://github.com/HiDeoo/starlight-openapi) generates the pages under `/api/reference/`. 
+`RUALENS_REF` picks another tag, or a branch to preview
 unreleased changes. Run both after each RuaLens release.
 
 ## Versions
@@ -84,9 +85,8 @@ headers must work with no CSP violation in the browser console.
 
 `ci.yml` runs on pull requests, on `main` and every Monday: it builds the site (a broken internal link fails the
 build), audits the production dependencies, checks the workflows with zizmor and checks that the configuration
-reference lists every `RUALENS_*` variable of the latest RuaLens release (skipped with a warning while rualens/rualens
-is private). The `ci` job sums up the results and is the check to
-require. On `main`, once every check passed, its `deploy` job mirrors the `dist/` built by that run to the
+reference lists every `RUALENS_*` variable of the latest RuaLens release. The `ci` job sums up the results and is the
+check to require. On `main`, once every check passed, its `deploy` job mirrors the `dist/` built by that run to the
 site's folder over SFTP and deletes the files that are no longer in it. One deployment runs at a time.
 
 The deployment only writes to an empty folder or to one holding the `.rualens-docs` marker that every build contains,
@@ -105,7 +105,7 @@ again. Artifacts are kept for 30 days; for an older commit, revert it on `main` 
 3. On GitHub, in **Settings → Environments**, create `production`, limited to the `main` branch, with:
    - secrets `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD` and `SFTP_KNOWN_HOSTS` (the `ssh-keyscan` line);
    - variable `SFTP_PATH`: the site's folder as seen by that user, e.g. `rualens/docs` for the main FTP user.
-4. In **Settings → Rules**, protect `main` and require the `ci` check.
+4. In **Settings → Rules**, protect `main`: block force pushes and deletion, and require the `ci` check.
 
 ## Contributing
 

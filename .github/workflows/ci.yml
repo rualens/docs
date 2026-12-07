@@ -58,8 +58,7 @@ jobs:
           advanced-security: false
 
   # The configuration reference must list every RUALENS_* variable of the
-  # latest RuaLens release. While rualens/rualens is private the release is not
-  # visible and the check is skipped with a warning.
+  # latest RuaLens release.
   config-reference:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

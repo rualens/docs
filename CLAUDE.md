@@ -16,8 +16,8 @@ pnpm dev       # http://localhost:4321
 pnpm build     # static output in dist/, with the Pagefind search index
 pnpm preview
 pnpm apache    # dist/ served by Apache with its .htaccess, like production (Docker)
-pnpm check:config  # configuration reference vs RUALENS_* variables of the latest release (GITHUB_TOKEN=$(gh auth token))
-pnpm sync-openapi  # src/openapi/rualens.yaml from the latest release (GITHUB_TOKEN=$(gh auth token); RUALENS_REF=<tag or branch>)
+pnpm check:config  # configuration reference vs RUALENS_* variables of the latest release (RUALENS_TAG=<tag>)
+pnpm sync-openapi  # src/openapi/rualens.yaml from the latest release (RUALENS_REF=<tag or branch>)
 ```
 
 ## Architecture
@@ -61,9 +61,8 @@ pnpm sync-openapi  # src/openapi/rualens.yaml from the latest release (GITHUB_TO
 
 - `ci.yml`: build (with `starlight-links-validator`, so a broken internal link fails it), `pnpm audit --prod`,
   zizmor, and `config-reference`: `scripts/check-config-reference.mjs` fails when a `RUALENS_*` variable read in
-  `core/internal/config` or `core/cmd` of the latest RuaLens release is missing from `src/content/docs/configuration/`
-  (while rualens/rualens is private it cannot see the release and is skipped with a warning; no secret gives it access). It also runs every Monday. The `ci`
-  job sums up the results and is the check to require. After a RuaLens release, update the configuration pages and
+  `core/internal/config` or `core/cmd` of the latest RuaLens release is missing from `src/content/docs/configuration/`. It also runs every Monday. The `ci`
+  job sums up the results and is the check required on `main` by its ruleset. After a RuaLens release, update the configuration pages and
   run `pnpm sync-openapi`.
 - On `main`, its `deploy` job mirrors the run's `dist/` artifact to the hosting over SFTP with `lftp mirror --reverse --delete`,
   using the secrets and the `SFTP_PATH` variable of the `production` environment. It refuses a non-empty folder
