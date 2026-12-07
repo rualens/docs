@@ -13,6 +13,11 @@ the minimum role it needs. It is generated from the OpenAPI 3.1 description of t
 also serves at `/api/v1/openapi.yaml`, without authentication, for the version it runs. Its license is MIT-0: generate
 clients from it freely.
 
+:::note[Added in v0.7]
+The OpenAPI description, `/api/v1/openapi.yaml` and the reference are new in RuaLens 0.7. The rest of this page also
+applies to 0.6 (see the [v0.6 API pages](/0.6/api/)).
+:::
+
 ## Base URL
 
 The API is served by your RuaLens server, under `/api/v1` of the address you open RuaLens at:

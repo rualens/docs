@@ -1,4 +1,4 @@
-# Synced from rualens/rualens main by scripts/sync-openapi.mjs: do not edit.
+# Synced from rualens/rualens v0.7.0 by scripts/sync-openapi.mjs: do not edit.
 # SPDX-License-Identifier: MIT-0
 #
 # This specification is licensed under MIT-0 (see LICENSE-OPENAPI), unlike the
@@ -7,7 +7,7 @@ openapi: 3.1.0
 info:
   title: RuaLens API
   # Replaced with the version of the server that serves the document.
-  version: 0.0.0-dev
+  version: '0.7.0'
   summary: HTTP API of RuaLens, a self-hosted DMARC report analyzer.
   description: |
     The API the RuaLens web UI uses, open to scripts and integrations.
