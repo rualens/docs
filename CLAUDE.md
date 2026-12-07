@@ -72,6 +72,10 @@ pnpm sync-openapi  # src/openapi/rualens.yaml from the latest release (RUALENS_R
   using the secrets and the `SFTP_PATH` variable of the `production` environment. It refuses a non-empty folder
   without the `.rualens-docs` marker (`public/.rualens-docs`): never remove the marker or that check. It stays a
   job of `ci.yml`: a reusable workflow would not receive the environment's secrets without `secrets: inherit`.
+- `cla.yml` and `.github/scripts/cla.mjs`: the CLA check, the same as rualens/rualens but with signatures of its
+  own (`signatures/v1/cla.json` on the `cla-signatures` branch); a signature in rualens/rualens does not count here.
+  It runs on `workflow_run` of CI and on `issue_comment`, from `main` only, so a change to it takes effect once
+  merged. `pull_request_target` is blocked by GitHub on public repositories: do not use it.
 - Actions are pinned to a commit SHA with the version in a comment. Workflows must pass zizmor.
 
 ## Licenses

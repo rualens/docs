@@ -86,7 +86,13 @@ headers must work with no CSP violation in the browser console.
 `ci.yml` runs on pull requests, on `main` and every Monday: it builds the site (a broken internal link fails the
 build), audits the production dependencies, checks the workflows with zizmor and checks that the configuration
 reference lists every `RUALENS_*` variable of the latest RuaLens release. The `ci` job sums up the results and is the
-check to require. On `main`, once every check passed, its `deploy` job mirrors the `dist/` built by that run to the
+check to require.
+
+`cla.yml` sets the `cla` status of each pull request: every commit author must have signed the
+[CLA](https://github.com/rualens/rualens/blob/main/CLA.md) in this repository. It runs when CI starts for a pull
+request and when someone comments the signing sentence or `recheck`, always from `main`, never with the pull
+request's code. Signatures are kept in `signatures/v1/cla.json` on the `cla-signatures` branch, separate from those of
+rualens/rualens. On `main`, once every check passed, its `deploy` job mirrors the `dist/` built by that run to the
 site's folder over SFTP and deletes the files that are no longer in it. One deployment runs at a time.
 
 The deployment only writes to an empty folder or to one holding the `.rualens-docs` marker that every build contains,
@@ -105,7 +111,8 @@ again. Artifacts are kept for 30 days; for an older commit, revert it on `main` 
 3. On GitHub, in **Settings → Environments**, create `production`, limited to the `main` branch, with:
    - secrets `SFTP_HOST`, `SFTP_USER`, `SFTP_PASSWORD` and `SFTP_KNOWN_HOSTS` (the `ssh-keyscan` line);
    - variable `SFTP_PATH`: the site's folder as seen by that user, e.g. `rualens/docs` for the main FTP user.
-4. In **Settings → Rules**, protect `main`: block force pushes and deletion, and require the `ci` check.
+4. In **Settings → Rules**, protect `main`: block force pushes and deletion, and require the `ci` check and the `cla`
+   status.
 
 ## Contributing
 

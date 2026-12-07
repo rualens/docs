@@ -29,3 +29,9 @@ Thanks for helping improve the documentation! Fixes, clarifications and new page
 
 By contributing, you agree that your text is licensed under [CC BY 4.0](LICENSE), and your code samples and changes
 to the site's source code under [MIT-0](LICENSE-CODE).
+
+Before your first pull request can be merged, you also need to sign the
+[Contributor License Agreement](https://github.com/rualens/rualens/blob/main/CLA.md) of RuaLens: once CI starts on the
+pull request, a comment asks you to post a short sentence that signs it, and the signature covers all your future
+contributions. This repository keeps its own signatures, so sign here even if you signed in rualens/rualens. Every
+commit author must sign, so commit with an email linked to your GitHub account.
