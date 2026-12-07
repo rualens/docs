@@ -106,6 +106,8 @@ repository, follow that repository's CLAUDE.md there.
   depends on are merged.
 - The pull request targets `main`, uses the issue title as its title, and has `Closes #N` in its body and in the main
   commit (`Refs #N` does not close the issue).
+- Never add Claude or AI attribution anywhere: no "Generated with Claude Code" line or similar in pull requests,
+  issues, comments, release notes or code, and no `Co-Authored-By` trailer in commits.
 - Merge only when CI and the CLA check pass. Merge locally with a fast-forward (`git rebase main`, then
   `git merge --ff-only` and push `main`) so the history stays linear and every commit keeps its GPG signature; GitHub
   marks the pull request as merged. Never use GitHub's merge, squash or rebase buttons.
