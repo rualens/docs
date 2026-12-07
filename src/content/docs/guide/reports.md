@@ -79,4 +79,4 @@ a time. It lists the result of each file: **Imported**, **Already present** for 
 ## Exporting to CSV
 
 **Export CSV**, on the Aggregate and Failure reports pages and on the Senders page, downloads what the page shows,
-with its filters, as a CSV file for a spreadsheet. The [API](/api/) gives the same data to scripts.
+with its filters, as a CSV file for a spreadsheet. The [API](/api/#csv-exports) gives the same data to scripts.

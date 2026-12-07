@@ -40,7 +40,7 @@ from a group mapping is changed in the mapping.
   sets up the groups claim (see [Roles from groups](/install/sign-in/#roles-from-groups)).
 - **API tokens** let scripts and other tools call the API of the organization, with the admin or viewer role and an
   optional expiry date. The token is shown once, when it is created. **How to use them** shows how to send it.
-  Revoking a token stops it right away. See the [API](/api/).
+  Revoking a token stops it right away. See [API tokens](/api/tokens/).
 
 ## Notifications
 
