@@ -1,0 +1,79 @@
+{
+  "sidebar": [
+    {
+      "label": "Getting started",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "getting-started"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Installation",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "install"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Upgrade and backup",
+      "items": [
+        "upgrade",
+        "upgrade/backups",
+        "upgrade/new-server",
+        {
+          "label": "Upgrade paths",
+          "collapsed": true,
+          "items": [
+            {
+              "autogenerate": {
+                "directory": "upgrade/versions"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Configuration",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "configuration"
+          }
+        }
+      ]
+    },
+    {
+      "label": "User guide",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "guide"
+          }
+        }
+      ]
+    },
+    {
+      "label": "API",
+      "items": [
+        {
+          "autogenerate": {
+            "directory": "api"
+          }
+        },
+        {
+          "collapsed": false,
+          "items": [],
+          "label": "Symbol(StarlightOpenAPISidebarGroupsLabel)"
+        }
+      ]
+    }
+  ],
+  "excluded": []
+}

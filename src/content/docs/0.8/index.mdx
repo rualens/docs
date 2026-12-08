@@ -1,0 +1,36 @@
+---
+title: RuaLens documentation
+description: Install, configure and use RuaLens, the open-source, self-hosted
+  DMARC report analyzer.
+template: splash
+hero:
+  tagline: Install, configure and use RuaLens, the open-source DMARC report
+    analyzer you host yourself.
+  image:
+    file: ../../../assets/0.8/rualens-symbol.svg
+    alt: ""
+  actions:
+    - text: Get started
+      link: /0.8/getting-started/
+      icon: right-arrow
+    - text: Install
+      link: /0.8/install/
+      variant: minimal
+slug: "0.8"
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <LinkCard title="Getting started" href="/getting-started/" description="What RuaLens does, a DMARC primer and a quick start with Docker Compose." />
+
+  <LinkCard title="Installation" href="/install/" description="Production setup with HTTPS, email, mailbox connectors and single sign-on." />
+
+  <LinkCard title="Upgrade and backup" href="/upgrade/" description="Upgrade to a new release, back up and restore your data." />
+
+  <LinkCard title="Configuration" href="/configuration/" description="Every environment variable and setting, with its default." />
+
+  <LinkCard title="User guide" href="/guide/" description="Reports, senders, DNS checks, policy rollout, alerts and teams." />
+
+  <LinkCard title="API" href="/api/" description="Authentication, webhooks and the reference of every endpoint." />
+</CardGrid>
