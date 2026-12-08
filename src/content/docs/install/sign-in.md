@@ -25,6 +25,8 @@ restyled like RuaLens, for signing in and up, resetting a password, verifying an
 using MFA (authenticator apps, security keys and passkeys). They follow the browser's language, in every language
 Zitadel offers, and its light or dark theme. Authenticator apps list their codes under "RuaLens".
 
+![The RuaLens login page: on the left the RuaLens logo, Welcome back!, an Email field with Back and Continue, the language and the theme; on the right a panel that presents RuaLens with a chart of DMARC results.](../../../assets/install/login.png)
+
 The login image is built for one Zitadel release, which `compose.yml` pins, and is tagged like the other images with
 `RUALENS_VERSION`. The emails Zitadel sends, such as email verification and password reset, and the Zitadel console
 use the RuaLens colours and symbol as well: `bootstrap` sets them.

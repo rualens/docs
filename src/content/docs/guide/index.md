@@ -67,4 +67,4 @@ system, changes the language of the interface (English or Italian), and signs yo
 RuaLens the server runs. The language is saved to your
 account, so the emails RuaLens sends you follow it too.
 
-![The menu under the user's name, open with the Theme choices System, Light and Dark, the Language choices Same as browser, English and Italiano, and Sign out.](../../../assets/guide/user-menu.png)
+![The menu under the user's name, open with the Theme choices System, Light and Dark, the Language choices Same as browser, English and Italiano, Sign out, and the version, RuaLens 0.8.0.](../../../assets/guide/user-menu.png)

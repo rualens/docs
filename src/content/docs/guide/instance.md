@@ -22,7 +22,11 @@ The user whose verified email is `RUALENS_ADMIN_EMAIL` is always an instance adm
 variable: see [RuaLens variables](/configuration/variables/#server). They add others by email, among the users who
 have signed in to RuaLens at least once, and remove them. Every administrator can do the same.
 
+![The Administrators tab of the Instance page, with Add administrator, owner@demo.rualens.app marked You and always an administrator, set with RUALENS_ADMIN_EMAIL, and Adrian Kowalski, added by the owner, with a Remove button.](../../../assets/guide/instance-admins.png)
+
 ## General
+
+![The General tab: Organization creation set to Everyone, Sign-up set to Anyone, each with a Save button, the Accounts in Zitadel card with Open the Zitadel console, and the Email language set to English.](../../../assets/guide/instance-general.png)
 
 - **Organization creation**: who can create organizations: everyone, instance administrators only, or nobody, so
   that users get in only through invitations. Users can always join an organization they are invited to.
@@ -48,6 +52,8 @@ The console gives full control over sign-in, and a wrong change there can stop R
 open it only if you know what you are doing, or if RuaLens support has asked you to. The button shows this warning
 first.
 
+![The warning shown before the Zitadel console opens: a caution that a wrong change can stop RuaLens from working, what can be done there, what must not be touched, a note that only the administrator of Zitadel sees the button, and the Cancel and Open the console buttons.](../../../assets/guide/instance-console.png)
+
 | Safe to change | Do not touch |
 | --- | --- |
 | User accounts: create them (needed when sign-up is closed), lock, unlock or delete them. | The **RuaLens** project and its application: RuaLens creates them again at the next start, with a new client, and everyone must sign in again. Renamed, they are duplicated. |
@@ -61,12 +67,16 @@ first.
 The SMTP server RuaLens sends invitations, alerts and digests through. **Send test email** sends a message to your
 address. Without a host, email is off. See [Email](/install/email/).
 
+![The Email tab with the host smtp.lumen-outfitters.example, port 587, STARTTLS, a username, a password already set, the sender, and the Save, Remove password, Send test email and Reset buttons.](../../../assets/guide/instance-email.png)
+
 ## Mailbox apps
 
 The Google OAuth client and the Microsoft Entra ID app that Gmail and Microsoft 365 sources sign in with, and the
 redirect URI to register with both. A connector appears in **Add source** once its app is saved, and is hidden
 without one. Removing a saved app stops the sources that use it until an app is set again. See
 [OAuth apps for Gmail and Microsoft 365](/install/mailbox-connectors/#oauth-apps-for-gmail-and-microsoft-365).
+
+![The Mailbox apps tab with the redirect URI https://dmarc.example.com/api/v1/oauth/callback and a Copy button, and empty forms for the Google OAuth client and the Microsoft 365 Entra ID app, whose tenant is common.](../../../assets/guide/instance-mailbox-apps.png)
 
 ## Settings from the environment
 
@@ -93,6 +103,8 @@ Whether the server works, in four parts:
 - **Mailbox sources**: the sources of every organization, with their state, last success and last error. Failing
   sources come first.
 
+![The Status tab: the API, worker and scheduler running, with their processes, version 0.8.0 and last heartbeat, the default and low task queues with nothing pending or failed, and the versions of the app, the interface and the database schema, with migrations applied.](../../../assets/guide/instance-status.png)
+
 When a process is down, a source is failing or an update is available, the **Instance** item of the sidebar carries
 a mark, red for problems and amber for warnings.
 
@@ -109,3 +121,5 @@ upgrade, see [Upgrading](/upgrade/).
 
 Who added or removed instance administrators and who changed the instance settings, with the time. Its retention
 follows the audit log retention of [General](#general).
+
+![The audit log of the instance with two events by owner@demo.rualens.app: Instance settings changed on the Email server, and Instance administrator added for admin@demo.rualens.app.](../../../assets/guide/instance-audit.png)
