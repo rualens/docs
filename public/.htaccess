@@ -26,6 +26,11 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP_HOST} ^docs\.rualens\.app$ [NC]
   RewriteRule ^(0\.6|0\.7)/api/reference(/.*)?$ https://docs.rualens.app/$1/api/ [R=302,L]
   RewriteRule ^(0\.6|0\.7)/api/reference(/.*)?$ /$1/api/ [R=302,L]
+
+  # The upgrade pages of the minor releases moved to upgrade/versions/ in v0.8.
+  RewriteCond %{HTTP_HOST} ^docs\.rualens\.app$ [NC]
+  RewriteRule ^upgrade/(v[0-9]+-[0-9]+)/?$ https://docs.rualens.app/upgrade/versions/$1/ [R=301,L]
+  RewriteRule ^upgrade/(v[0-9]+-[0-9]+)/?$ /upgrade/versions/$1/ [R=301,L]
 </IfModule>
 
 # ---------- Types and compression ----------

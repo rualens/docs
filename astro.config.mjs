@@ -72,7 +72,16 @@ export default defineConfig({
       sidebar: [
         { label: 'Getting started', items: [{ autogenerate: { directory: 'getting-started' } }] },
         { label: 'Installation', items: [{ autogenerate: { directory: 'install' } }] },
-        { label: 'Upgrade and backup', items: [{ autogenerate: { directory: 'upgrade' } }] },
+        {
+          label: 'Upgrade and backup',
+          // The upgrade page of each minor release goes to upgrade/versions/, in a group of its own.
+          items: [
+            'upgrade',
+            'upgrade/backups',
+            'upgrade/new-server',
+            { label: 'Upgrade paths', collapsed: true, items: [{ autogenerate: { directory: 'upgrade/versions' } }] },
+          ],
+        },
         { label: 'Configuration', items: [{ autogenerate: { directory: 'configuration' } }] },
         { label: 'User guide', items: [{ autogenerate: { directory: 'guide' } }] },
         { label: 'API', items: [{ autogenerate: { directory: 'api' } }, ...openAPISidebarGroups] },

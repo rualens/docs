@@ -11,8 +11,8 @@ or straight to the latest one: the database migrations of every release in betwe
 
 A minor release with a breaking change or a step to do by hand has its own page, to read before upgrading past it:
 
-- [Upgrading to v0.8](/upgrade/v0-8/)
-- [Upgrading to v0.7](/upgrade/v0-7/)
+- [Upgrading to v0.8](/upgrade/versions/v0-8/)
+- [Upgrading to v0.7](/upgrade/versions/v0-7/)
 
 ## Before you start
 
