@@ -5,14 +5,16 @@ sidebar:
   order: 1
 ---
 
-RuaLens is configured with environment variables. In the Docker Compose stack they come from three places:
+RuaLens is configured with environment variables, and instance administrators change some settings in the app (see
+[below](#settings-in-the-app-or-in-the-environment)). In the Docker Compose stack the variables come from three
+places:
 
 - **`deploy/.env`**, written by `setup.sh`: the URLs, the certificates, the secrets, the image versions and the
   settings most installations change. See [The .env file](/configuration/env-file/).
 - **`deploy/compose.yml`**, which passes the containers the values of `.env` and sets the internal addresses
   itself. Do not edit it: a checkout of a new release would conflict with your changes.
 - **`deploy/compose.override.yml`**, a file of your own for the settings `compose.yml` does not pass, such as the
-  default language, the retention of new organizations or the check intervals. See
+  worker's concurrency or the check intervals. See
   [Settings that are not in `.env`](/install/production/#settings-that-are-not-in-env).
 
 [RuaLens variables](/configuration/variables/) lists every `RUALENS_*` variable with its default, and tells which
@@ -34,18 +36,45 @@ docker compose config api
 Settings of the sign-in providers of the bundled Zitadel are applied by `bootstrap`, which runs once at each start
 of the stack: after changing them, run `docker compose up -d bootstrap`.
 
-## Settings in the interface
+## Settings in the app or in the environment
+
+:::note[Added in v0.8]
+Before v0.8, these settings were read from the environment only, and changing them needed a restart.
+:::
+
+Instance administrators set the settings every organization shares in the [Instance page](/guide/instance/). Each
+section of the page can instead come from the environment: while one of its variables below is set, the whole
+section takes its values from the environment, any value saved in the app is ignored, and the page shows the section
+read-only, with secrets hidden. Unset the variables and run `docker compose up -d` to manage the section in the app
+again.
+
+| Section | Variables that lock it | Other variables of the section |
+| --- | --- | --- |
+| [Organization creation](/guide/instance/#general) | `RUALENS_ALLOW_ORG_CREATION` | |
+| [Email language](/guide/instance/#general) | `RUALENS_DEFAULT_LOCALE` | |
+| [Retention of new organizations](/guide/instance/#general) | any `RUALENS_RETENTION_*_DAYS` | the other `RUALENS_RETENTION_*_DAYS`, which keep their default when unset |
+| [Uploads](/guide/instance/#general) | `RUALENS_MAX_UPLOAD_MB` | |
+| [Email server](/guide/instance/#email) | `RUALENS_SMTP_HOST` | `RUALENS_SMTP_PORT`, `RUALENS_SMTP_TLS`, `RUALENS_SMTP_USERNAME`, `RUALENS_SMTP_PASSWORD`, `RUALENS_SMTP_FROM` |
+| [Google app](/guide/instance/#mailbox-apps) | `RUALENS_GOOGLE_CLIENT_ID` | `RUALENS_GOOGLE_CLIENT_SECRET` |
+| [Microsoft 365 app](/guide/instance/#mailbox-apps) | `RUALENS_MICROSOFT_CLIENT_ID` | `RUALENS_MICROSOFT_CLIENT_SECRET`, `RUALENS_MICROSOFT_TENANT` |
+
+Settings saved in the app are stored in the `instance_settings` table of the `rualens` database, with the SMTP
+password and the client secrets encrypted with `RUALENS_ENCRYPTION_KEY`. The API and the worker read them again
+within 30 seconds of a change, without a restart.
+
+## Settings of an organization
 
 Most settings belong to an organization and are changed in the interface, under **Settings**, by its owners and
 admins (data retention by owners only): members and invitations, groups and API tokens, notifications, data
-retention, the brand colour and logo, and the defaults of the pages. The variables only give the defaults of new
-organizations, as the retention variables do.
+retention, the brand colour and logo, and the defaults of the pages. The instance settings only give the defaults of
+new organizations, as the retention of new organizations does.
 
 ## Settings RuaLens stores
 
 `bootstrap` sets up the bundled Zitadel at every start of the stack: it creates or updates the RuaLens project and
-its OIDC application, with the sign-in redirect URIs taken from `RUALENS_PUBLIC_URL`, the sign-in providers of the
-`RUALENS_IDP_*` variables, and the actions that forward the groups of those providers. It records what it created
+its OIDC application, with the sign-in redirect URIs taken from `RUALENS_PUBLIC_URL`, the address of the login pages,
+the sign-in providers of the `RUALENS_IDP_*` variables, the actions that forward the groups of those providers, and
+the RuaLens colours and symbol of Zitadel's emails and console. It records what it created
 in the `settings` table of the `rualens` database:
 
 | Key | Content |
@@ -54,6 +83,7 @@ in the `settings` table of the `rualens` database:
 | `oidc.project_id` | ID of the RuaLens project in Zitadel, accepted as an audience of access tokens. |
 | `zitadel.idps` | IDs of the sign-in providers `bootstrap` manages, so that it updates them instead of creating new ones. |
 | `zitadel.actions` | IDs and signing keys of the actions through which Zitadel forwards the groups of the providers. |
+| `zitadel.branding` | Version of the RuaLens colours and symbol last applied to Zitadel's emails and console, so that `bootstrap` applies them again only when a release changes them. Added in v0.8. |
 | `providers.version` | Written by the worker: version of the catalog of known providers the sending servers were matched with. A release with a new catalog matches them again. |
 
 These values are not settings to edit: change the variables and restart `bootstrap`, which brings Zitadel and the

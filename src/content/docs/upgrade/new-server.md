@@ -20,7 +20,7 @@ Moving RuaLens is a [backup](/upgrade/backups/#back-up) on the old server and a
 3. On the new server, clone the same release and extract your `deploy` folder over the cloned one:
 
    ```sh
-   git clone --branch v0.6.1 https://github.com/rualens/rualens.git
+   git clone --branch v0.8.0 https://github.com/rualens/rualens.git
    cd rualens/deploy
    tar xzf /path/to/backup/deploy-files.tar.gz
    mv /path/to/backup .

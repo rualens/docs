@@ -32,8 +32,14 @@ The Gmail and Microsoft 365 connectors use the providers' APIs and sign in with 
 registered with each provider you want to offer. For each one:
 
 - register `<RUALENS_PUBLIC_URL>/api/v1/oauth/callback` as the redirect URI, for example
-  `https://dmarc.example.com/api/v1/oauth/callback`;
-- set the client id and secret in `.env` and restart the api and worker with `docker compose up -d`.
+  `https://dmarc.example.com/api/v1/oauth/callback`. **Instance → Mailbox apps** shows it, ready to copy;
+- set the client ID and secret in **Instance → Mailbox apps**: the connector appears in **Add source** within 30
+  seconds, without a restart. Or set them in `.env`, as shown below, and run `docker compose up -d`: the section of
+  that provider then comes from the environment and is read-only in the app.
+
+:::note[Changed in v0.8]
+Before v0.8, the apps could only be set in `.env`.
+:::
 
 ### Gmail
 
@@ -47,7 +53,7 @@ registered with each provider you want to offer. For each one:
 3. Under **Data access**, add the scope `https://www.googleapis.com/auth/gmail.modify`.
 4. Under **Clients**, create an OAuth client of type **Web application** with the redirect URI
    `<RUALENS_PUBLIC_URL>/api/v1/oauth/callback`.
-5. Set:
+5. Enter the client ID and secret under **Google** in **Instance → Mailbox apps**, or set:
 
    ```sh
    RUALENS_GOOGLE_CLIENT_ID=<client id>
@@ -69,7 +75,7 @@ move reports to is created if missing: reports get it and lose the label they we
 3. Under **API permissions**, add the delegated Microsoft Graph permissions `offline_access`, `Mail.ReadWrite`,
    `User.Read` (to show the account a source is connected as) and, to read shared mailboxes,
    `Mail.ReadWrite.Shared`. Grant admin consent if your tenant requires it.
-4. Set:
+4. Enter the client ID, the secret and the tenant under **Microsoft 365** in **Instance → Mailbox apps**, or set:
 
    ```sh
    RUALENS_MICROSOFT_CLIENT_ID=<Application (client) ID>

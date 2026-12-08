@@ -19,7 +19,7 @@ The sidebar lists the pages of the current organization, in three groups:
 | | [Dashboard](/guide/dashboard/) and [Alerts](/guide/alerts/), with the number of open alerts |
 | **Reports** | [Aggregate, Failure and TLS](/guide/reports/) reports |
 | **Inventory** | [Domains](/guide/domains/) and [Senders](/guide/senders/) |
-| **Setup** | [Sources](/guide/sources/) and [Settings](/guide/settings/) |
+| **Setup** | [Sources](/guide/sources/), [Settings](/guide/settings/) and, for instance administrators, [Instance](/guide/instance/) |
 
 The button next to the logo collapses the sidebar to icons. **Documentation** opens this site.
 
@@ -28,7 +28,7 @@ The button next to the logo collapses the sidebar to icons. **Documentation** op
 Everything in RuaLens belongs to an organization: its domains, sources, reports, alerts and members. The box at the top
 of the sidebar shows the current organization, your role in it and how many domains it has. Click it to switch to
 another organization; **Other organizations…** opens the list of your organizations and invitations, where you can
-also create a new one when the administrator allows it.
+also create a new one when the [instance settings](/guide/instance/#general) allow it.
 
 Your role decides what you can change: viewers read, admins manage domains, sources and alerts, owners also manage
 members and data retention. See [Organizations and roles](/getting-started/how-it-works/#organizations-and-roles).
@@ -37,7 +37,7 @@ members and data retention. See [Organizations and roles](/getting-started/how-i
 
 After the first sign-in, a user without an organization lands on the Welcome page. It lists the invitations waiting
 for their email address, to accept or decline, and offers to create an organization, which makes them its owner.
-When creating organizations is turned off, it asks them to have an administrator invite them; the invitation appears
+When they are not allowed to create organizations, it asks them to have an administrator invite them; the invitation appears
 after the next sign-in.
 
 ## Search and commands
@@ -63,7 +63,8 @@ An owner or admin sets the period pages open with, and the first day of the week
 ## Theme and language
 
 The menu under your name, at the bottom of the sidebar, switches between the light and dark theme or follows your
-system, changes the language of the interface (English or Italian), and signs you out. The language is saved to your
+system, changes the language of the interface (English or Italian), and signs you out. It also shows the version of
+RuaLens the server runs. The language is saved to your
 account, so the emails RuaLens sends you follow it too.
 
 ![The menu under the user's name, open with the Theme choices System, Light and Dark, the Language choices Same as browser, English and Italiano, and Sign out.](../../../assets/guide/user-menu.png)

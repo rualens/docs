@@ -6,13 +6,28 @@ sidebar:
 ---
 
 RuaLens signs users in with OpenID Connect. The stack includes [Zitadel](https://zitadel.com), which handles
-accounts, passwords, MFA and passkeys out of the box. You can:
+accounts, passwords, MFA and passkeys out of the box, with login pages in the style of RuaLens. You can:
 
 - keep Zitadel and add **"Sign in with Google, Microsoft or another provider"** buttons to its login page;
 - or replace Zitadel with **your own OpenID Connect provider**, such as Entra ID or Keycloak.
 
 Either way, organizations, roles and invitations are kept in RuaLens, and users are created on their first
 sign-in.
+
+## The login pages
+
+:::note[Added in v0.8]
+Before v0.8, the stack ran Zitadel's own login pages.
+:::
+
+The `zitadel-login` service runs the RuaLens login, `ghcr.io/rualens/rualens-login`: Zitadel's login pages,
+restyled like RuaLens, for signing in and up, resetting a password, verifying an email address, and setting up and
+using MFA (authenticator apps, security keys and passkeys). They follow the browser's language, in every language
+Zitadel offers, and its light or dark theme. Authenticator apps list their codes under "RuaLens".
+
+The login image is built for one Zitadel release, which `compose.yml` pins, and is tagged like the other images with
+`RUALENS_VERSION`. The emails Zitadel sends, such as email verification and password reset, and the Zitadel console
+use the RuaLens colours and symbol as well: `bootstrap` sets them.
 
 ## Sign-in providers on the bundled Zitadel
 

@@ -59,7 +59,8 @@ your SMTP server, webhook receivers, Let's Encrypt and the container registries 
 | `proxy` | `caddy` |
 | `postgres` | `postgres:17-alpine` |
 | `valkey` | `valkey/valkey` |
-| `zitadel-api`, `zitadel-login` | `ghcr.io/zitadel/zitadel`, `ghcr.io/zitadel/zitadel-login` |
+| `zitadel-api` | `ghcr.io/zitadel/zitadel` |
+| `zitadel-login` | `ghcr.io/rualens/rualens-login`: the sign-in, sign-up, password reset and MFA pages of Zitadel, in the RuaLens style |
 
 The `api` applies the database migrations when it starts. `bootstrap` runs once at each `docker compose up`: it
 configures sign-in in Zitadel (the RuaLens app and the sign-in providers), then exits. See [How RuaLens works](/getting-started/how-it-works/) for what each service does.

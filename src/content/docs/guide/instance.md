@@ -1,0 +1,88 @@
+---
+title: Instance
+description: The settings every organization shares, the instance administrators, the status of the processes and queues, and update notices.
+sidebar:
+  order: 9
+---
+
+:::note[Added in v0.8]
+The Instance page is new in RuaLens 0.8. Before, these settings were read from the environment only.
+:::
+
+**Instance** holds what every organization of the server shares: the email server, the apps of the mailbox
+connectors, who can create organizations and the defaults of new ones. It also shows whether the server works. Only
+instance administrators see it, under **Setup** in the sidebar, in whichever organization they are.
+
+Being an instance administrator does not give access to organizations: an administrator sees only the organizations
+they belong to, with their role there.
+
+## Administrators
+
+The user whose verified email is `RUALENS_ADMIN_EMAIL` is always an instance administrator, marked as set by that
+variable: see [RuaLens variables](/configuration/variables/#server). They add others by email, among the users who
+have signed in to RuaLens at least once, and remove them. Every administrator can do the same.
+
+## General
+
+- **Organization creation**: who can create organizations: everyone, instance administrators only, or nobody, so
+  that users get in only through invitations. Users can always join an organization they are invited to.
+- **Email language**: the language of emails to users and notification channels that have not chosen one.
+- **Retention of new organizations**: how long new organizations keep each kind of data, in days, from 30 days (7
+  for original reports) to 10 years, or `0` to keep it forever. Owners change it afterwards for their organization,
+  in [Settings → Data & privacy](/guide/settings/#data--privacy). The audit log retention also applies to the audit
+  log of the instance.
+- **Uploads**: the largest set of report files that can be uploaded at once, in MB.
+
+## Email
+
+The SMTP server RuaLens sends invitations, alerts and digests through. **Send test email** sends a message to your
+address. Without a host, email is off. See [Email](/install/email/).
+
+## Mailbox apps
+
+The Google OAuth client and the Microsoft Entra ID app that Gmail and Microsoft 365 sources sign in with, and the
+redirect URI to register with both. A connector appears in **Add source** once its app is saved, and is hidden
+without one. Removing a saved app stops the sources that use it until an app is set again. See
+[OAuth apps for Gmail and Microsoft 365](/install/mailbox-connectors/#oauth-apps-for-gmail-and-microsoft-365).
+
+## Settings from the environment
+
+Each section of **General**, **Email** and **Mailbox apps** can come from environment variables instead. While its
+variables are set, the section shows their values read-only, with secrets hidden, and names the variables to change.
+See [Settings in the app or in the environment](/configuration/#settings-in-the-app-or-in-the-environment).
+
+Saved settings apply to the API and the worker within 30 seconds, without a restart. **Reset** removes the values
+saved in a section, so its defaults apply again.
+
+## Status
+
+Whether the server works, in four parts:
+
+- **Services**: the API, worker and scheduler processes, with their state, version, start time and last heartbeat.
+  Each process records that it runs every 30 seconds, and is down after 2 minutes without news. A process that stops
+  cleanly, such as a container replaced by an upgrade, leaves the list; one that crashed stays, down, until its role
+  runs again.
+- **Task queues**: the work the worker has yet to do or could not finish: pending, scheduled, retrying and failed
+  tasks of each queue, and how many were done and failed today.
+- **Versions**: the version of the app and of the interface, the database schema with any pending migration, and the
+  latest release when a newer one exists. An interface that differs from the app usually needs a reload of the page;
+  if it stays, update the `rualens-ui` image to the version of the others.
+- **Mailbox sources**: the sources of every organization, with their state, last success and last error. Failing
+  sources come first.
+
+When a process is down, a source is failing or an update is available, the **Instance** item of the sidebar carries
+a mark, red for problems and amber for warnings.
+
+## Updates
+
+Once a day the scheduler asks GitHub for the latest release of RuaLens. Nothing about the instance is sent. When a
+newer stable release exists, instance administrators see a notice at the top of every page, with a link to its
+release notes, until they dismiss it; **Status** keeps showing it. The user menu shows the version that runs.
+
+Set `RUALENS_UPDATE_CHECK=false` to turn the check off, for example on a server without internet access. To
+upgrade, see [Upgrading](/upgrade/).
+
+## Audit log
+
+Who added or removed instance administrators and who changed the instance settings, with the time. Its retention
+follows the audit log retention of [General](#general).

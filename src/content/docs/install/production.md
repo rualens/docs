@@ -10,7 +10,7 @@ sidebar:
 On the server, clone the repository at the release you want to run, and create `.env`:
 
 ```sh
-git clone --branch v0.7.0 https://github.com/rualens/rualens.git
+git clone --branch v0.8.0 https://github.com/rualens/rualens.git
 cd rualens/deploy
 ./setup.sh
 ```
@@ -44,13 +44,13 @@ RUALENS_ADMIN_EMAIL=you@example.com
   redirects to HTTPS.
 - `ZITADEL_DOMAIN` must be the host of `AUTH_PUBLIC_URL`. It is fixed when Zitadel first starts: changing the host
   name later makes Zitadel answer "Instance not found". Switching an existing stack from HTTP to HTTPS on the same
-  host names only needs the settings above: `bootstrap` moves the existing users to the new issuer URL, so they keep
-  their organizations. Zitadel keeps sending sign-in to the login page of the old URL, though, so the old URL must
-  still lead to the new one: this works from `http://` without a port, which redirects to HTTPS, but not from a
-  test port such as `:8080` ([rualens/rualens#260](https://github.com/rualens/rualens/issues/260)). In that case,
-  start with the final URLs on a new stack.
+  host names, or from a test port such as `:8080` to the final one, only needs the settings above: `bootstrap` moves
+  the existing users to the new issuer URL, so they keep their organizations, and points Zitadel to the login pages
+  at the new URL.
 - `RUALENS_ADMIN_EMAIL` and `RUALENS_ADMIN_PASSWORD` create the first administrator when Zitadel first starts.
-  Changing them later has no effect; manage users in the Zitadel console at `<AUTH_PUBLIC_URL>/ui/console`.
+  Changing them later does not change that user; manage users in the Zitadel console at
+  `<AUTH_PUBLIC_URL>/ui/console`. The user with the verified email `RUALENS_ADMIN_EMAIL` is always an
+  [instance administrator](/guide/instance/) of RuaLens.
 
 ## 3. Choose the certificates
 
@@ -61,7 +61,7 @@ RUALENS_ADMIN_EMAIL=you@example.com
 | `auto` (default) | Caddy obtains and renews them from Let's Encrypt. The names must be public and ports 80 or 443 reachable from the internet. |
 | `internal` | Signed by a local certificate authority that Caddy creates and keeps in the `caddy-data` volume. For internal networks and testing: browsers warn until you trust its root certificate. |
 | `custom` | Your own certificate: put the full chain in `deploy/certs/cert.pem` and the key in `deploy/certs/key.pem`. It must cover both host names (several names or a wildcard). After renewing it, run `docker compose restart proxy`. |
-| `external` | None: another reverse proxy in front terminates TLS (see [Behind an existing reverse proxy](#behind-an-existing-reverse-proxy)). Added in v0.7. |
+| `external` | None: another reverse proxy in front terminates TLS (see [Behind an existing reverse proxy](#behind-an-existing-reverse-proxy)). |
 
 ### Trust the local authority
 
@@ -101,12 +101,11 @@ With `external`, the proxy in front chooses the key exchange (see
 pulls a newer release by surprise:
 
 ```sh
-RUALENS_VERSION=0.7.0
-ZITADEL_VERSION=v4.19.5
+RUALENS_VERSION=0.8.0
 ```
 
-Images are tagged with the full version (`0.7.0`), the minor version (`0.7`, which follows its patch releases) and
-`latest`. See [Upgrading](/upgrade/) before changing it.
+Images are tagged with the full version (`0.8.0`), the minor version (`0.8`, which follows its patch releases) and
+`latest`. The Zitadel version is set by `compose.yml` of each release, as the login pages are built for it. See [Upgrading](/upgrade/) before changing it.
 
 ## 5. Start
 
@@ -118,21 +117,22 @@ docker compose ps -a
 Every service should be running, and `bootstrap` should have exited with code 0. Open `RUALENS_PUBLIC_URL` and sign
 in with the administrator's email and password.
 
-To let only invited users in, set `RUALENS_ALLOW_ORG_CREATION=false` once you have created your organization:
-users without an organization then see a page asking them to get an invitation.
+Once you have created your organization, choose who else can create organizations in the
+[Instance page](/guide/instance/#general): everyone, instance administrators only, or nobody, so that only invited
+users get in. Users without an organization then see a page asking them to get an invitation.
 
 ## Settings that are not in `.env`
 
-`compose.yml` passes the containers the settings most installations need. The others, such as the default
-language, data retention defaults, the worker's concurrency or the check intervals, are set in a
-`compose.override.yml` next to `compose.yml`, which Compose loads by itself:
+`compose.yml` passes the containers the settings most installations need, and instance administrators set the email
+server, the mailbox apps, organization creation, the default language, the retention of new organizations and the
+upload size in the [Instance page](/guide/instance/). The others, such as the worker's concurrency or the check
+intervals, are set in a `compose.override.yml` next to `compose.yml`, which Compose loads by itself:
 
 ```yaml
 # deploy/compose.override.yml
 x-settings: &settings
-  RUALENS_DEFAULT_LOCALE: it
-  RUALENS_RETENTION_AGGREGATE_DAYS: "730"
   RUALENS_WORKER_CONCURRENCY: "20"
+  RUALENS_DNS_CHECK_INTERVAL: 12h
 
 services:
   api:
@@ -143,20 +143,15 @@ services:
     environment: *settings
 ```
 
-Then run `docker compose up -d`. [RuaLens variables](/configuration/variables/) lists every setting.
+Then run `docker compose up -d`. [RuaLens variables](/configuration/variables/) lists every setting. A setting of
+the Instance page can also be set this way: its section of the page then becomes read-only (see
+[Settings in the app or in the environment](/configuration/#settings-in-the-app-or-in-the-environment)).
 
 If `.env` sets `COMPOSE_FILE` (as with [another OIDC provider](/install/sign-in/#using-another-oidc-provider)),
 Compose no longer loads `compose.override.yml` by itself: append it to the list, for example
 `COMPOSE_FILE=compose.yml:compose.external-idp.yml:compose.override.yml`.
 
 ## Behind an existing reverse proxy
-
-:::note[Changed in v0.7]
-RuaLens 0.7 adds `PROXY_TLS=external`. In 0.6, forwarding plain HTTP looped on redirects to HTTPS, and the proxy in
-front had to forward HTTPS to Caddy (see the [v0.6 page](/0.6/install/production/#behind-an-existing-reverse-proxy)).
-A stack set up that way keeps working; to switch, apply the settings below and remove the `ports` override of the
-`proxy` service.
-:::
 
 When another reverse proxy (nginx, Traefik, a load balancer) already holds port 443, let it terminate TLS and forward
 plain HTTP to RuaLens. In `.env`, keep the `https://` URLs and set:

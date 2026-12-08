@@ -12,7 +12,7 @@ sidebar:
 | `rualens` database | PostgreSQL | Organizations, domains, reports, sources, alerts. |
 | `zitadel` database | PostgreSQL | Users, passwords, sessions and the sign-in settings of the bundled Zitadel. |
 | `.env` | `deploy/` | `RUALENS_ENCRYPTION_KEY` and `ZITADEL_MASTERKEY` encrypt secrets stored in the databases and cannot be recovered. |
-| `zitadel-bootstrap` volume | Docker | The access tokens RuaLens and the Zitadel login use to call Zitadel. Without them, a restored stack does not start: `bootstrap` stops with an error that names this volume (before v0.7, it waited forever). |
+| `zitadel-bootstrap` volume | Docker | The access tokens RuaLens and the Zitadel login use to call Zitadel. Without them, a restored stack does not start: `bootstrap` stops with an error that names this volume. |
 | `caddy-data` volume | Docker | The HTTPS certificates and, with `PROXY_TLS=internal`, the private certificate authority your devices trust. |
 | Your own files | `deploy/` | `compose.override.yml`, `certs/` with `PROXY_TLS=custom`, the GeoIP databases in `geoip/`. |
 

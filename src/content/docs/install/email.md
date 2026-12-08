@@ -9,7 +9,22 @@ RuaLens sends email through an SMTP server you provide: invitations to new membe
 weekly digest. Without an SMTP server these features are off, and invited users see their invitation only when they
 sign in.
 
-Set the server in `.env`:
+## In the app
+
+:::note[Added in v0.8]
+Before v0.8, the server could only be set in `.env`, as described [below](#in-env).
+:::
+
+An [instance administrator](/guide/instance/) sets the server in **Instance → Email**: host, port (automatic follows
+the encryption), encryption, username and password, and the sender. **Send test email** sends a message to your own
+address, so check it before relying on it. The API and the worker use a saved server within 30 seconds, without a
+restart. **Reset** removes the saved settings, which turns email off.
+
+## In `.env`
+
+Set the server in `.env` instead to keep it out of the app, for example when it is managed with the rest of the
+server's configuration. While `RUALENS_SMTP_HOST` is set, the variables below win over the settings saved in the app,
+and **Instance → Email** shows them read-only, without the password.
 
 ```sh
 RUALENS_SMTP_HOST=smtp.example.com
@@ -27,7 +42,7 @@ RUALENS_SMTP_TLS=starttls
 | `RUALENS_SMTP_USERNAME`, `RUALENS_SMTP_PASSWORD` | PLAIN authentication; leave empty for none. Credentials are only sent over TLS or to `localhost` |
 | `RUALENS_SMTP_FROM` | The sender, with an optional name. Required with `RUALENS_SMTP_HOST` |
 
-Apply the change and send a test email:
+Apply the change and send a test email, from the Instance page or with:
 
 ```sh
 docker compose up -d
@@ -41,7 +56,8 @@ worker, which retries them while the server is unavailable.
 
 Invitations are written in the inviter's language. Alerts and digests use the language set on each email channel,
 in **Settings → Notifications**. Emails to users who have not chosen a language, and channels without one, use
-`RUALENS_DEFAULT_LOCALE` (`en` by default; RuaLens ships `en` and `it`). Set it in
+the email language of [Instance → General](/guide/instance/#general) (English by default; RuaLens ships English and
+Italian), or `RUALENS_DEFAULT_LOCALE` when it is set in
 [`compose.override.yml`](/install/production/#settings-that-are-not-in-env).
 
 ## Deliverability

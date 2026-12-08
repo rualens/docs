@@ -16,6 +16,10 @@ variables below. The **Compose** column tells where the Docker Compose stack tak
 A number or a duration that cannot be read is ignored and the default applies, so check the value after a change.
 Durations are written like `30s`, `15m` or `6h`. Booleans are `true` or `false`.
 
+Variables marked **Instance page** can be left unset and changed by instance administrators in the
+[Instance page](/guide/instance/) instead. When set, they win over the values saved there, and the page shows their
+section read-only: see [Settings in the app or in the environment](/configuration/#settings-in-the-app-or-in-the-environment).
+
 ## Server
 
 | Variable | Default | Compose | Description |
@@ -23,9 +27,11 @@ Durations are written like `30s`, `15m` or `6h`. Booleans are `true` or `false`.
 | `RUALENS_PUBLIC_URL` | `http://localhost:8080` | `.env` | URL of the web interface, used in links in emails, OAuth redirect URIs and the sign-in redirects. |
 | `RUALENS_LISTEN_ADDR` | `:8000` | override | Address the API listens on, inside the container. The proxy and the health check expect the default. |
 | `RUALENS_AUTO_MIGRATE` | `true` | override | Apply the database migrations when `api` starts. With `false`, run `rualens migrate` before starting a new release. |
-| `RUALENS_ALLOW_ORG_CREATION` | `true` | `.env` | Let any signed-in user create organizations. Set `false` for a single-tenant installation. |
-| `RUALENS_DEFAULT_LOCALE` | `en` | override | Language of the emails sent to users who have not chosen one: `en` or `it`. |
-| `RUALENS_MAX_UPLOAD_MB` | `25` | override | Largest report upload accepted through the interface and the API, in MB. |
+| `RUALENS_ALLOW_ORG_CREATION` | `everyone` | `.env` | **Instance page.** Who can create organizations: `everyone`, `admins` (instance administrators only) or `nobody` (invitations only); `true` and `false` mean `everyone` and `nobody`. Users can always join an organization they are invited to. Changed in v0.8, which adds `admins` and `nobody`, and no longer sets `true` in `compose.yml`. |
+| `RUALENS_ADMIN_EMAIL` | none | `.env` | The user who signs in with this email, verified, is always an [instance administrator](/guide/instance/#administrators), and can add others. The bundled Zitadel also creates its first user with it (see [First administrator](/configuration/env-file/#first-administrator)); with another OIDC provider, set it to the email of your account there. Added in v0.8. |
+| `RUALENS_UPDATE_CHECK` | `true` | `.env` | Once a day, the scheduler asks GitHub for the latest release of RuaLens, so that instance administrators [hear of updates](/guide/instance/#updates). Nothing about the instance is sent. Set `false` on installations without internet access. Added in v0.8. |
+| `RUALENS_DEFAULT_LOCALE` | `en` | override | **Instance page.** Language of the emails sent to users and channels that have not chosen one: `en` or `it`. |
+| `RUALENS_MAX_UPLOAD_MB` | `25` | override | **Instance page.** Largest report upload accepted through the interface and the API, in MB. |
 | `RUALENS_LOG_LEVEL` | `info` | `.env` | `debug`, `info`, `warn` or `error`. |
 | `RUALENS_LOG_FORMAT` | `json` | override | `json`, or `text` for logs easier to read in a terminal. |
 
@@ -54,7 +60,7 @@ RuaLens accepts the access tokens of one OpenID Connect provider: the bundled Zi
 
 ## Sign-in providers of the bundled Zitadel
 
-Read by `bootstrap`, which creates the "Sign in with …" buttons on the Zitadel login page and keeps them in step.
+Read by `bootstrap`, which creates the "Sign in with …" buttons on the login page and keeps them in step.
 After a change, run `docker compose up -d bootstrap`. See
 [Sign-in providers on the bundled Zitadel](/install/sign-in/#sign-in-providers-on-the-bundled-zitadel).
 
@@ -77,8 +83,8 @@ After a change, run `docker compose up -d bootstrap`. See
 
 ## Mailbox connectors
 
-OAuth apps for the Gmail and Microsoft 365 sources. A connector is offered only when its client ID and secret are
-set. See [OAuth apps for Gmail and Microsoft 365](/install/mailbox-connectors/#oauth-apps-for-gmail-and-microsoft-365).
+**Instance page**, one section per provider: OAuth apps for the Gmail and Microsoft 365 sources. A connector is
+offered only when its client ID and secret are set, here or in the Instance page. See [OAuth apps for Gmail and Microsoft 365](/install/mailbox-connectors/#oauth-apps-for-gmail-and-microsoft-365).
 
 | Variable | Default | Compose | Description |
 | --- | --- | --- | --- |
@@ -90,8 +96,9 @@ set. See [OAuth apps for Gmail and Microsoft 365](/install/mailbox-connectors/#o
 
 ## Email
 
-Outgoing email for invitations, alert notifications and digests. Email is off while `RUALENS_SMTP_HOST` is empty.
-See [Email](/install/email/).
+**Instance page**: outgoing email for invitations, alert notifications and digests. While `RUALENS_SMTP_HOST` is
+empty, the email server set in the Instance page is used, and email is off when there is none. See
+[Email](/install/email/).
 
 | Variable | Default | Compose | Description |
 | --- | --- | --- | --- |
@@ -129,9 +136,10 @@ Country and network of the sending servers, from databases in MaxMind DB format 
 
 ## Data retention
 
-How long a new organization keeps each kind of data, in days. Owners change it later in the organization's
-settings, under **Data & privacy**. Unset keeps data 365 days; `0` keeps it forever. Parsed data is kept at least
-30 days and original payloads at least 1 day.
+**Instance page**: how long a new organization keeps each kind of data, in days. Owners change it later in the
+organization's settings, under **Data & privacy**. Unset keeps data 365 days; `0` keeps it forever. Parsed data is
+kept at least 30 days and original payloads at least 1 day. Setting any of them takes the whole section from the
+environment.
 
 | Variable | Default | Compose | Description |
 | --- | --- | --- | --- |
@@ -139,4 +147,4 @@ settings, under **Data & privacy**. Unset keeps data 365 days; `0` keeps it fore
 | `RUALENS_RETENTION_FORENSIC_DAYS` | `365` | override | Failure (forensic) reports, by arrival date. |
 | `RUALENS_RETENTION_RAW_DAYS` | `365` | override | The original files of every kind of report. |
 | `RUALENS_RETENTION_STATS_DAYS` | `365` | override | Daily statistics behind the charts and trends. |
-| `RUALENS_RETENTION_AUDIT_DAYS` | `365` | override | Audit log. |
+| `RUALENS_RETENTION_AUDIT_DAYS` | `365` | override | Audit log, and the audit log of the instance. |
