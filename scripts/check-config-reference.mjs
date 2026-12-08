@@ -1,18 +1,19 @@
 // Fails when a RUALENS_* variable read by the latest release of RuaLens is missing from the
 // configuration reference. The release is the latest one of rualens/rualens on GitHub, or the tag in
-// RUALENS_TAG; its core/internal/config and core/cmd are read with a sparse checkout.
+// RUALENS_TAG; its core/internal/config, core/internal/instance and core/cmd are read with a sparse
+// checkout. A folder that the release does not have is skipped.
 //
 //   node scripts/check-config-reference.mjs
 //
 // GITHUB_TOKEN is optional: it authenticates the GitHub API request.
 
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { latestTag, repo } from './rualens-release.mjs';
 
-const sources = ['core/internal/config', 'core/cmd'];
+const sources = ['core/internal/config', 'core/internal/instance', 'core/cmd'];
 const reference = new URL('../src/content/docs/configuration/', import.meta.url);
 
 function goFiles(dir) {
@@ -30,6 +31,7 @@ try {
 
   const variables = new Set();
   for (const source of sources) {
+    if (!existsSync(join(dir, source))) continue;
     for (const file of goFiles(join(dir, source))) {
       for (const [, name] of readFileSync(file, 'utf8').matchAll(/"(RUALENS_[A-Z0-9_]+)"/g)) variables.add(name);
     }

@@ -65,7 +65,7 @@ pnpm sync-openapi  # src/openapi/rualens.yaml from the latest release (RUALENS_R
 
 - `ci.yml`: build (with `starlight-links-validator`, so a broken internal link fails it), `pnpm audit --prod`,
   zizmor, and `config-reference`: `scripts/check-config-reference.mjs` fails when a `RUALENS_*` variable read in
-  `core/internal/config` or `core/cmd` of the latest RuaLens release is missing from `src/content/docs/configuration/`. It also runs every Monday. The `ci`
+  `core/internal/config`, `core/internal/instance` or `core/cmd` of the latest RuaLens release is missing from `src/content/docs/configuration/`. It also runs every Monday. The `ci`
   job sums up the results and is the check required on `main` by its ruleset. After a RuaLens release, update the configuration pages and
   run `pnpm sync-openapi`.
 - On `main`, its `deploy` job mirrors the run's `dist/` artifact to the hosting over SFTP with `lftp mirror --reverse --delete`,
