@@ -38,6 +38,24 @@ have signed in to RuaLens at least once, and remove them. Every administrator ca
   log of the instance.
 - **Uploads**: the largest set of report files that can be uploaded at once, in MB.
 
+### Accounts in Zitadel
+
+The administrator of the bundled Zitadel, the user whose verified email is `RUALENS_ADMIN_EMAIL`, also sees
+**Open the Zitadel console**. Other instance administrators do not, and neither does anyone when RuaLens signs in
+through [another OIDC provider](/install/sign-in/#using-another-oidc-provider).
+
+The console gives full control over sign-in, and a wrong change there can stop RuaLens from working for everyone:
+open it only if you know what you are doing, or if RuaLens support has asked you to. The button shows this warning
+first.
+
+| Safe to change | Do not touch |
+| --- | --- |
+| User accounts: create them (needed when sign-up is closed), lock, unlock or delete them. | The **RuaLens** project and its application: RuaLens creates them again at the next start, with a new client, and everyone must sign in again. Renamed, they are duplicated. |
+| A user's password, MFA and sessions. | The **Login client** service user and its token: without them, nobody can sign in. |
+| The password, lockout and MFA policies, for example to require MFA for everyone. | The domains of the instance: Zitadel then answers "Instance not found". |
+| | Your own account: with another email you are no longer an instance administrator of RuaLens, and deleting it can leave Zitadel without an administrator. |
+| | The sign-in providers, actions and branding RuaLens sets up: RuaLens overwrites changes to them at the next start. |
+
 ## Email
 
 The SMTP server RuaLens sends invitations, alerts and digests through. **Send test email** sends a message to your
