@@ -11,10 +11,6 @@ sign in.
 
 ## In the app
 
-:::note[Added in v0.8]
-Before v0.8, the server could only be set in `.env`, as described [below](#in-env).
-:::
-
 An [instance administrator](/guide/instance/) sets the server in **Instance → Email**: host, port (automatic follows
 the encryption), encryption, username and password, and the sender. **Send test email** sends a message to your own
 address, so check it before relying on it. The API and the worker use a saved server within 30 seconds, without a

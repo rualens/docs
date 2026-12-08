@@ -5,10 +5,6 @@ sidebar:
   order: 9
 ---
 
-:::note[Added in v0.8]
-The Instance page is new in RuaLens 0.8. Before, these settings were read from the environment only.
-:::
-
 **Instance** holds what every organization of the server shares: the email server, the apps of the mailbox
 connectors, who can create organizations and the defaults of new ones. It also shows whether the server works. Only
 instance administrators see it, under **Setup** in the sidebar, in whichever organization they are.

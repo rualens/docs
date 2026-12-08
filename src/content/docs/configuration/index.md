@@ -38,10 +38,6 @@ of the stack: after changing them, run `docker compose up -d bootstrap`.
 
 ## Settings in the app or in the environment
 
-:::note[Added in v0.8]
-Before v0.8, these settings were read from the environment only, and changing them needed a restart.
-:::
-
 Instance administrators set the settings every organization shares in the [Instance page](/guide/instance/). Each
 section of the page can instead come from the environment: while one of its variables below is set, the whole
 section takes its values from the environment, any value saved in the app is ignored, and the page shows the section

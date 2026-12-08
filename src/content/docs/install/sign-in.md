@@ -16,10 +16,6 @@ sign-in.
 
 ## The login pages
 
-:::note[Added in v0.8]
-Before v0.8, the stack ran Zitadel's own login pages.
-:::
-
 The `zitadel-login` service runs the RuaLens login, `ghcr.io/rualens/rualens-login`: Zitadel's login pages,
 restyled like RuaLens, for signing in and up, resetting a password, verifying an email address, and setting up and
 using MFA (authenticator apps, security keys and passkeys). They follow the browser's language, in every language
@@ -32,10 +28,6 @@ The login image is built for one Zitadel release, which `compose.yml` pins, and 
 use the RuaLens colours and symbol as well: `bootstrap` sets them.
 
 ## Sign-up
-
-:::note[Added in v0.8]
-Before v0.8, anyone who reached the login page could create an account.
-:::
 
 Instance administrators choose who can create an account in [Instance → General](/guide/instance/#general), or with
 `RUALENS_REGISTRATION` in `.env`:

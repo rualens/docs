@@ -75,11 +75,6 @@ in `.env` later does not change them in PostgreSQL: change them in both places, 
 | --- | --- | --- |
 | `RUALENS_VERSION` | `latest` | Tag of the `rualens-core`, `rualens-ui` and `rualens-login` images. Pin it to a release, such as `0.8.0`. See [Upgrading](/upgrade/). |
 
-:::note[Changed in v0.8]
-`ZITADEL_VERSION` is no longer read. The RuaLens login is built for one Zitadel release, so `compose.yml` of each
-RuaLens release sets the Zitadel version itself (v4.19.5 in v0.8), and Zitadel is upgraded together with RuaLens.
-:::
-
 ## Compose
 
 Settings that `.env.example` does not list, for special cases.

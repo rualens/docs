@@ -37,10 +37,6 @@ registered with each provider you want to offer. For each one:
   seconds, without a restart. Or set them in `.env`, as shown below, and run `docker compose up -d`: the section of
   that provider then comes from the environment and is read-only in the app.
 
-:::note[Changed in v0.8]
-Before v0.8, the apps could only be set in `.env`.
-:::
-
 ### Gmail
 
 1. In the [Google Cloud console](https://console.cloud.google.com), create or pick a project and enable the
