@@ -5,12 +5,13 @@ sidebar:
   order: 1
 ---
 
-RuaLens follows [Semantic Versioning](https://semver.org/). Until 1.0, a minor release (0.6 to 0.7) can contain
-breaking changes, while a patch release (0.6.0 to 0.6.1) only fixes problems. Upgrade one minor release at a time
+RuaLens follows [Semantic Versioning](https://semver.org/). Until 1.0, a minor release (0.7 to 0.8) can contain
+breaking changes, while a patch release (0.8.0 to 0.8.1) only fixes problems. Upgrade one minor release at a time
 or straight to the latest one: the database migrations of every release in between run in order.
 
 A minor release with a breaking change or a step to do by hand has its own page, to read before upgrading past it:
 
+- [Upgrading to v0.8](/upgrade/v0-8/)
 - [Upgrading to v0.7](/upgrade/v0-7/)
 
 ## Before you start
@@ -32,7 +33,7 @@ In the `deploy` folder, check out the new release:
 ```sh
 git status
 git fetch --tags
-git checkout v0.7.0
+git checkout v0.8.0
 ```
 
 `git status` must not list modified files. Keep your own settings in `.env` and in files of your own such as
@@ -41,13 +42,13 @@ git checkout v0.7.0
 Compare `.env.example` of the new release with your `.env`, and add any new setting:
 
 ```sh
-git diff v0.6.1 v0.7.0 -- .env.example compose.yml
+git diff v0.7.0 v0.8.0 -- .env.example compose.yml
 ```
 
 Set the new version in `.env`:
 
 ```sh
-RUALENS_VERSION=0.7.0
+RUALENS_VERSION=0.8.0
 ```
 
 Then pull the images and restart the stack:
@@ -71,18 +72,19 @@ docker compose logs api | grep migration
 ```
 
 ```txt
-api-1  | {"level":"INFO","msg":"applied migration","version":22,"file":"00022_approved_sender_ptr_domain.sql",…}
-…
-api-1  | {"level":"INFO","msg":"applied migration","version":30,"file":"00030_user_locale.sql",…}
-api-1  | {"level":"INFO","msg":"rualens started","command":"api","version":"0.6.1"}
+api-1  | {"level":"INFO","msg":"applied migration","version":31,"file":"00031_instance_admins.sql",…}
+api-1  | {"level":"INFO","msg":"applied migration","version":32,"file":"00032_instance_settings.sql",…}
+api-1  | {"level":"INFO","msg":"applied migration","version":33,"file":"00033_heartbeats.sql",…}
+api-1  | {"level":"INFO","msg":"rualens started","command":"api","version":"0.8.0"}
 ```
 
 If a migration fails, the service stops with the error in its log and the database keeps the migrations that were
 applied before it. Report the error in an [issue](https://github.com/rualens/rualens/issues), then go back to the
 previous release as described below.
 
-Zitadel migrates its own database in the same way when `ZITADEL_VERSION` changes. Upgrade Zitadel only to the
-version set in `.env.example` of a RuaLens release, which is the one tested with it.
+Zitadel migrates its own database in the same way when a release brings a new Zitadel version. Each RuaLens release
+sets the Zitadel version in `compose.yml`, the one its login pages are built for: Zitadel is upgraded with RuaLens,
+never on its own.
 
 ## Going back
 
@@ -90,8 +92,8 @@ RuaLens has no command to undo migrations, and an older release is not made to r
 newer one. To go back, restore the backup taken before the upgrade, with the previous release checked out:
 
 ```sh
-git checkout v0.6.1
+git checkout v0.7.0
 ```
 
-Set `RUALENS_VERSION=0.6.1` in `.env`, then follow [Restore](/upgrade/backups/#restore). Reports and changes that
+Set `RUALENS_VERSION=0.7.0` in `.env`, then follow [Restore](/upgrade/backups/#restore). Reports and changes that
 arrived after the backup are lost.
