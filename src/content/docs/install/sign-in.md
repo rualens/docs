@@ -29,6 +29,26 @@ The login image is built for one Zitadel release, which `compose.yml` pins, and 
 `RUALENS_VERSION`. The emails Zitadel sends, such as email verification and password reset, and the Zitadel console
 use the RuaLens colours and symbol as well: `bootstrap` sets them.
 
+## Sign-up
+
+:::note[Added in v0.8]
+Before v0.8, anyone who reached the login page could create an account.
+:::
+
+Instance administrators choose who can create an account in [Instance → General](/guide/instance/#general), or with
+`RUALENS_REGISTRATION` in `.env`:
+
+| Sign-up | Who can create an account |
+| --- | --- |
+| Anyone (`open`, the default) | Anyone who reaches the login page. Without an invitation they land on the Welcome page, where they can create an organization if [organization creation](/guide/instance/#general) allows it. |
+| Invited users only (`invited`) | Email addresses with a pending invitation, and the users of an identity provider whose groups include one a [group mapping](/guide/settings/#groups--tokens) gives a role. Others are told to ask for an invitation. |
+| Nobody (`closed`) | Nobody: the login page offers no sign-up, and administrators create the accounts in the Zitadel console at `<AUTH_PUBLIC_URL>/ui/console`. |
+
+Zitadel asks RuaLens before it creates an account through the login page, so the setting also covers the first
+sign-in with Google, Microsoft or another provider. Accounts created in the Zitadel console are never refused, and
+users who already have an account sign in as before. With [another OIDC provider](#using-another-oidc-provider), the
+provider decides who has an account, and the setting has no effect.
+
 ## Sign-in providers on the bundled Zitadel
 
 `bootstrap` creates the providers from the `RUALENS_IDP_*` variables in `.env`, and keeps them in sync. Register

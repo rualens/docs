@@ -26,6 +26,11 @@ have signed in to RuaLens at least once, and remove them. Every administrator ca
 
 - **Organization creation**: who can create organizations: everyone, instance administrators only, or nobody, so
   that users get in only through invitations. Users can always join an organization they are invited to.
+- **Sign-up**: who can create an account on the login page: anyone, invited users only, or nobody. Invited users
+  are the email addresses with a pending invitation, and the users of an identity provider whose group a
+  [group mapping](/guide/settings/#groups--tokens) gives a role. With nobody, the login page offers no sign-up and
+  administrators create the accounts in the Zitadel console. The setting also covers the first sign-in with Google,
+  Microsoft or another provider, and applies to the bundled Zitadel only. See [Sign-up](/install/sign-in/#sign-up).
 - **Email language**: the language of emails to users and notification channels that have not chosen one.
 - **Retention of new organizations**: how long new organizations keep each kind of data, in days, from 30 days (7
   for original reports) to 10 years, or `0` to keep it forever. Owners change it afterwards for their organization,

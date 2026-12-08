@@ -51,6 +51,7 @@ again.
 | Section | Variables that lock it | Other variables of the section |
 | --- | --- | --- |
 | [Organization creation](/guide/instance/#general) | `RUALENS_ALLOW_ORG_CREATION` | |
+| [Sign-up](/guide/instance/#general) | `RUALENS_REGISTRATION` | |
 | [Email language](/guide/instance/#general) | `RUALENS_DEFAULT_LOCALE` | |
 | [Retention of new organizations](/guide/instance/#general) | any `RUALENS_RETENTION_*_DAYS` | the other `RUALENS_RETENTION_*_DAYS`, which keep their default when unset |
 | [Uploads](/guide/instance/#general) | `RUALENS_MAX_UPLOAD_MB` | |
@@ -82,7 +83,7 @@ in the `settings` table of the `rualens` database:
 | `oidc.client_id` | Client ID of the web interface in Zitadel, used when `RUALENS_OIDC_CLIENT_ID` is empty. |
 | `oidc.project_id` | ID of the RuaLens project in Zitadel, accepted as an audience of access tokens. |
 | `zitadel.idps` | IDs of the sign-in providers `bootstrap` manages, so that it updates them instead of creating new ones. |
-| `zitadel.actions` | IDs and signing keys of the actions through which Zitadel forwards the groups of the providers. |
+| `zitadel.actions` | IDs and signing keys of the actions through which Zitadel forwards the groups of the providers and asks RuaLens whether a new account may be created, and the ID of the login's service user. |
 | `zitadel.branding` | Version of the RuaLens colours and symbol last applied to Zitadel's emails and console, so that `bootstrap` applies them again only when a release changes them. Added in v0.8. |
 | `providers.version` | Written by the worker: version of the catalog of known providers the sending servers were matched with. A release with a new catalog matches them again. |
 
