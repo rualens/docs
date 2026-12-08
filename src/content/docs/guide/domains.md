@@ -16,6 +16,29 @@ Each row shows the published policy, the DMARC pass rate with its trend, the mes
 report and a status: **Healthy**, **Low pass rate**, **No recent reports** or **No connected source**, when no
 source receives the domain's reports. Deleting a domain, from its menu, deletes its reports as well.
 
+## Adding domains in bulk
+
+:::note[Added in v0.9]
+Adding domains in bulk is new in RuaLens 0.9.
+:::
+
+**Add in bulk**, next to **Add domain**, adds up to 1,000 domains at once. Paste the names, one per line, or choose a
+CSV or text file, whose first column is read. Lines that are not domain names are listed first, marked **Invalid** or
+**Repeated**; domains the organization already has are marked **Already there**.
+
+Give the **Report address (rua)**, the address of a mailbox a [source](/guide/sources/) reads, to have RuaLens list
+the records each domain needs: its DMARC record and, when the address is on another domain, the
+`_report._dmarc` record that lets that domain receive the reports. With **Publish the DMARC records through the
+connected DNS providers** turned on, RuaLens publishes them through the [DNS providers](/guide/dns-providers/) that
+serve the zones:
+
+- a domain without a DMARC record gets `v=DMARC1; p=none; rua=mailto:…`;
+- a domain with one keeps its record and its policy, with the address added to its `rua` tag;
+- the authorization record is published when a connection serves the zone of the report address.
+
+Each record shows what happened: **Created**, **Updated**, **Already published**, **Failed** with the error, or
+**Publish by hand** when no connection serves its zone; copy those to your DNS.
+
 ## A domain
 
 A domain's page starts with five cards, one per DNS check, and the buttons to open the dashboard on this domain and
@@ -30,6 +53,27 @@ to run **Check DNS** now. RuaLens checks the DNS records of every domain every s
 | **BIMI** | Whether a logo is published for inboxes that show one; it needs `p=quarantine` or `p=reject`. |
 
 The tabs below hold the details: **Overview**, **DNS records**, **Senders**, **Reports** and **History**.
+
+### Waiting for the first report
+
+:::note[Added in v0.9]
+The onboarding of a new domain is new in RuaLens 0.9.
+:::
+
+Until its first aggregate report arrives, a domain's page shows the steps that bring it in, each done, pending or with
+the problem to fix:
+
+| Step | Done when |
+| --- | --- |
+| **DMARC record published** | One valid DMARC record is published at `_dmarc.<domain>`. |
+| **Reports sent to a mailbox RuaLens reads** | The `rua` tag holds the address of a mailbox a source reads. |
+| **External destinations accept the reports** | Every `rua` address on another domain is authorized by a `_report._dmarc` record of that domain. |
+| **A source fetches the reports** | An enabled source receives the domain's reports and its last check succeeded. |
+| **First aggregate report received** | A report has arrived. |
+
+Receivers send aggregate reports once a day, so the first one usually arrives within two days of publishing the DMARC
+record. When none has come some days after the domain was added, the card says so and the
+[First report missing](/guide/alerts/#alert-rules) alert lists the likely causes.
 
 ### Overview
 
@@ -56,6 +100,23 @@ The records as published, looked up live, each with a **Copy** button and its fi
 - **MTA-STS and TLS-RPT**: the records, and a summary of the TLS reports of the domain. RuaLens says when TLS reports
   go to an address no source reads.
 - **BIMI**: the record and, when one is published, the logo and its checks.
+
+### Applying a suggested fix
+
+:::note[Added in v0.9]
+Applying a fix through a DNS provider is new in RuaLens 0.9.
+:::
+
+Many findings come with the record that fixes them: a missing or broken DMARC record, an SPF record with a missing or
+permissive `all` or a repeated include, a TLS-RPT record sending reports to the DMARC report address, a new MTA-STS id, or the authorization
+record of an external report destination. When a connected [DNS provider](/guide/dns-providers/) serves the record's zone, owners and admins see
+**Apply** next to it.
+
+**Apply** shows the record as it is published and as it will be, and the connection and zone that will change. RuaLens
+checks the domain again before showing it, and **Apply the change** changes only that record: other TXT records at the
+same name stay as they are, and RuaLens refuses the change when the record changed at the provider in the meantime.
+The change shows at once in the domain's [History](#history) and in the audit log. DNS resolvers may keep returning the
+old record until its TTL expires, so the checks can show it for a while.
 
 ![The SPF lookups of lumen-outfitters.example: 6 of 10 DNS lookups and 0 of 2 void lookups, and the tree of the record's includes, from _spf.google.com with its three netblocks to sendgrid.net and mail.zendesk.com, each with its record and its lookups; below, the DKIM keys with a warning for a 1,024-bit key.](../../../assets/guide/domain-spf.png)
 
@@ -95,6 +156,11 @@ Until then, **Before the next step** lists what blocks it, with a link to fix it
 [Senders](/guide/senders/) page. When the domain is ready, the card gives the DMARC record to publish for the next
 step. Publish it at your DNS provider: the rollout moves on after the next DNS check finds it. The
 **Ready for the next policy step** alert rule tells you when a domain is ready.
+
+When a connected [DNS provider](/guide/dns-providers/) serves the domain's zone, **Apply** publishes the next step's
+record after you confirm, as for a [suggested fix](#applying-a-suggested-fix), and the time at the new step counts from
+then. A step the domain is not ready for needs a second confirmation, **Apply it anyway**, after the list of what still
+blocks it.
 
 ![The policy rollout of lumen-events.example, not ready yet: at monitor for 25 days, 3,260 messages, no approved senders and 794 failing messages from unapproved senders that look legitimate; two blockers ask to approve senders on the Senders page, and the record for quarantine 25% is suggested once they are resolved.](../../../assets/guide/domain-blockers.png)
 

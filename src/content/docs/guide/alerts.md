@@ -30,6 +30,7 @@ has thresholds and notifies the channels you pick.
 | **New failing sender** | An IP not seen recently sends mail failing DMARC on the last complete day. | Minimum failing messages in a day; days an IP counts as known. |
 | **Pass rate drop** | A domain's DMARC pass rate on the last complete day falls below its rate over the previous 7 days. | Minimum drop in points; minimum messages in the day and the week before. |
 | **Missing reports** | A domain that received aggregate reports stops receiving them. | Days without reports. |
+| **First report missing** | A domain added some days ago has not received any aggregate report yet. The alert lists the likely causes, as in the [onboarding](/guide/domains/#waiting-for-the-first-report) of the domain. Added in v0.9: organizations that already had a notification channel find it turned off. | Days since the domain was added (1 to 30, 3 by default). |
 | **Source failure** | A source keeps failing, for example because of expired credentials. | Hours without a successful check. |
 | **DNS record change** | The DMARC or SPF record of a domain changes, appears or disappears. | Hours the alert stays open after the change. |
 | **Ready for the next policy step** | A domain meets the criteria for the next step of its [policy rollout](/guide/domains/#policy-rollout). | |

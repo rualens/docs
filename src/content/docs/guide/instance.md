@@ -2,7 +2,7 @@
 title: Instance
 description: The settings every organization shares, the instance administrators, the status of the processes and queues, and update notices.
 sidebar:
-  order: 9
+  order: 10
 ---
 
 **Instance** holds what every organization of the server shares: the email server, the apps of the mailbox

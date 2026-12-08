@@ -116,6 +116,12 @@ empty, the email server set in the Instance page is used, and email is off when 
 | --- | --- | --- | --- |
 | `RUALENS_WEBHOOK_ALLOW_PRIVATE` | `false` | `.env` | Allow webhook deliveries to private, loopback and link-local addresses, such as a receiver on the same network. |
 
+## DNS providers
+
+| Variable | Default | Compose | Description |
+| --- | --- | --- | --- |
+| `RUALENS_DNS_ALLOW_PRIVATE` | `false` | `.env` | Allow [DNS provider](/guide/dns-providers/) connections to private, loopback and link-local addresses, such as a BIND server or a control panel on the same network. Added in v0.9. |
+
 ## Enrichment
 
 Country and network of the sending servers, from databases in MaxMind DB format placed in `deploy/geoip`. See

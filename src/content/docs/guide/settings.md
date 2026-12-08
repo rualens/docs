@@ -2,7 +2,7 @@
 title: Settings
 description: Organization settings, members and invitations, group mappings and API tokens, notifications, alert rules, data retention and privacy, and the audit log.
 sidebar:
-  order: 8
+  order: 9
 ---
 
 **Settings** holds the settings of the current organization, one tab per area. Viewers see them but cannot change

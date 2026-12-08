@@ -19,7 +19,7 @@ The sidebar lists the pages of the current organization, in three groups:
 | | [Dashboard](/guide/dashboard/) and [Alerts](/guide/alerts/), with the number of open alerts |
 | **Reports** | [Aggregate, Failure and TLS](/guide/reports/) reports |
 | **Inventory** | [Domains](/guide/domains/) and [Senders](/guide/senders/) |
-| **Setup** | [Sources](/guide/sources/), [Settings](/guide/settings/) and, for instance administrators, [Instance](/guide/instance/) |
+| **Setup** | [Sources](/guide/sources/), [DNS providers](/guide/dns-providers/), [Settings](/guide/settings/) and, for instance administrators, [Instance](/guide/instance/) |
 
 The button next to the logo collapses the sidebar to icons. **Documentation** opens this site.
 
