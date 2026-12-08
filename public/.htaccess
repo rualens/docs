@@ -21,11 +21,11 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^(.*[^/])$ https://docs.rualens.app/$1/ [R=301,L]
 
-  # The API reference starts with v0.7: the version picker of a reference page leads to the API page of an older
-  # version. The full URL on the public host, for the same reason as above.
+  # The API reference exists for the current version only: the version picker of a reference page leads to the API page
+  # of an older version. The full URL on the public host, for the same reason as above.
   RewriteCond %{HTTP_HOST} ^docs\.rualens\.app$ [NC]
-  RewriteRule ^(0\.6)/api/reference(/.*)?$ https://docs.rualens.app/$1/api/ [R=302,L]
-  RewriteRule ^(0\.6)/api/reference(/.*)?$ /$1/api/ [R=302,L]
+  RewriteRule ^(0\.6|0\.7)/api/reference(/.*)?$ https://docs.rualens.app/$1/api/ [R=302,L]
+  RewriteRule ^(0\.6|0\.7)/api/reference(/.*)?$ /$1/api/ [R=302,L]
 </IfModule>
 
 # ---------- Types and compression ----------

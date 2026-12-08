@@ -21,8 +21,11 @@ export default defineConfig({
         // The current pages document the latest release; each archived minor release is served under
         // its own path. Adding a version here archives the current pages at the next build.
         starlightVersions({
-          current: { label: 'v0.7' },
-          versions: [{ slug: '0.6', label: 'v0.6' }],
+          current: { label: 'v0.8' },
+          versions: [
+            { slug: '0.7', label: 'v0.7' },
+            { slug: '0.6', label: 'v0.6' },
+          ],
         }),
         // The API reference, generated from the specification synced by `pnpm sync-openapi`.
         starlightOpenAPI([
