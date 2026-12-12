@@ -1,4 +1,4 @@
-# Synced from rualens/rualens v0.8.0 by scripts/sync-openapi.mjs: do not edit.
+# Synced from rualens/rualens v0.9.0 by scripts/sync-openapi.mjs: do not edit.
 # SPDX-License-Identifier: MIT-0
 #
 # This specification is licensed under MIT-0 (see LICENSE-OPENAPI), unlike the
@@ -7,7 +7,7 @@ openapi: 3.1.0
 info:
   title: RuaLens API
   # Replaced with the version of the server that serves the document.
-  version: '0.8.0'
+  version: '0.9.0'
   summary: HTTP API of RuaLens, a self-hosted DMARC report analyzer.
   description: |
     The API the RuaLens web UI uses, open to scripts and integrations.
@@ -79,6 +79,8 @@ tags:
     description: Servers sending mail as the organization's domains, and the approved ones.
   - name: Sources
     description: Mailboxes reports are fetched from.
+  - name: DNS providers
+    description: Accounts at DNS providers through which RuaLens changes the records of the organization's domains.
   - name: Alerts
     description: Notification channels, alert rules and alerts.
   - name: Reports
@@ -1328,6 +1330,57 @@ paths:
       description: |
         **Minimum role:** `admin`.
 
+  /api/v1/orgs/{orgID}/domains/bulk:
+    parameters:
+      - $ref: '#/components/parameters/OrgID'
+    post:
+      operationId: addDomainsBulk
+      tags: [ Domains ]
+      summary: Add domains in bulk
+      description: |
+        **Minimum role:** `admin`.
+
+        Adds up to 1000 domains, each line validated on its own; the valid
+        ones are added together. With `rua`, each domain gets the DMARC
+        record to publish, `v=DMARC1; p=none; rua=mailto:<rua>`, and, when
+        the address is outside the domain's organizational domain, the
+        authorization record the destination must publish. With `publish`,
+        RuaLens creates or updates those records through the DNS provider
+        connections serving their zones: a DMARC record already published
+        keeps its policy and gets the address added to its `rua` tag.
+      x-rualens-min-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ domains ]
+              additionalProperties: false
+              properties:
+                domains:
+                  type: array
+                  minItems: 1
+                  maxItems: 1000
+                  items: { type: string }
+                rua: { type: string, description: 'The address aggregate reports go to, with or without mailto:.' }
+                publish: { type: boolean, default: false, description: Publish the records through the DNS provider connections; needs rua. }
+      responses:
+        '200':
+          description: The outcome of each line; no domain was added.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BulkDomainsResult' }
+        '201':
+          description: The outcome of each line; at least one domain was added.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BulkDomainsResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /api/v1/orgs/{orgID}/domains/{domainID}:
     parameters:
       - $ref: '#/components/parameters/OrgID'
@@ -1406,6 +1459,65 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /api/v1/orgs/{orgID}/domains/{domainID}/dns/apply:
+    parameters:
+      - $ref: '#/components/parameters/OrgID'
+      - $ref: '#/components/parameters/DomainID'
+    post:
+      operationId: applyDNSFix
+      tags: [ Domains ]
+      summary: Apply a suggested DNS fix
+      description: |
+        **Minimum role:** `admin`.
+
+        Applies a fix a DNS check of the domain suggests (a finding's
+        `fix_name`, `fix_old` and `fix`) through the DNS provider connection
+        serving the record's zone. The domain is checked again first, and
+        the change is refused when it is no longer suggested
+        (`fix_not_suggested`), when no connection serves the zone
+        (`no_dns_connection`) or when the record replaced is no longer
+        published at the provider (`record_changed`). Other TXT records at
+        the name are left as they are. Resolvers may return the old record
+        until its TTL expires.
+      x-rualens-min-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ name, new ]
+              additionalProperties: false
+              properties:
+                name: { type: string, description: The fix_name of the finding. }
+                old: { type: string, description: The fix_old of the finding; empty or absent to add a record. }
+                new: { type: string, description: The fix of the finding. }
+      responses:
+        '200':
+          description: The change made, and where.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ name, old, new, connection_id, connection_name, zone ]
+                properties:
+                  name: { type: string }
+                  old: { type: string }
+                  new: { type: string }
+                  connection_id: { type: string, format: uuid }
+                  connection_name: { type: string }
+                  zone: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '502':
+          description: The DNS provider refused or failed the change (`dns_provider_error`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /api/v1/orgs/{orgID}/domains/{domainID}/spf:
     parameters:
       - $ref: '#/components/parameters/OrgID'
@@ -1425,6 +1537,31 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SPFAnalysis' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/orgs/{orgID}/domains/{domainID}/onboarding:
+    parameters:
+      - $ref: '#/components/parameters/OrgID'
+      - $ref: '#/components/parameters/DomainID'
+    get:
+      operationId: getDomainOnboarding
+      tags: [ Domains ]
+      summary: Get the onboarding steps of a domain
+      description: |
+        **Minimum role:** `viewer`.
+
+        The steps between adding the domain and receiving its first
+        aggregate report, checked against the published DMARC record, the
+        authorization of external report destinations and the
+        organization's enabled sources.
+      x-rualens-min-role: viewer
+      responses:
+        '200':
+          description: The steps.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DomainOnboarding' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
 
@@ -1449,6 +1586,68 @@ paths:
               schema: { $ref: '#/components/schemas/RolloutStatus' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/orgs/{orgID}/domains/{domainID}/rollout/apply:
+    parameters:
+      - $ref: '#/components/parameters/OrgID'
+      - $ref: '#/components/parameters/DomainID'
+    post:
+      operationId: applyRolloutStep
+      tags: [ Domains ]
+      summary: Apply the next policy rollout step
+      description: |
+        **Minimum role:** `admin`.
+
+        Publishes the DMARC record of the next rollout step (`next_record`
+        of the status) through the DNS provider connection serving the
+        domain's zone, and records it in the DNS history, where the time at
+        the new step starts. The change is refused when the rollout now
+        suggests another record (`step_changed`), when the step is not ready
+        and `force` is not set (`not_ready`), when no connection serves the
+        zone (`no_dns_connection`) or when the DMARC record changed at the
+        provider (`record_changed`).
+      x-rualens-min-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ record ]
+              additionalProperties: false
+              properties:
+                record: { type: string, description: The value of next_record. }
+                force: { type: boolean, default: false, description: Apply the step although it is not ready. }
+      responses:
+        '200':
+          description: The change made, and where.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ name, old, new, connection_id, connection_name, zone, step ]
+                properties:
+                  name: { type: string }
+                  old: { type: string }
+                  new: { type: string }
+                  connection_id: { type: string, format: uuid }
+                  connection_name: { type: string }
+                  zone: { type: string }
+                  step:
+                    description: The step applied; null when the record fixes an invalid policy.
+                    oneOf:
+                      - $ref: '#/components/schemas/RolloutStep'
+                      - type: 'null'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '502':
+          description: The DNS provider refused or failed the change (`dns_provider_error`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /api/v1/orgs/{orgID}/domains/{domainID}/dkim-selectors:
     parameters:
@@ -1505,6 +1704,143 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
       description: |
         **Minimum role:** `admin`.
+
+  /api/v1/orgs/{orgID}/dns-providers:
+    parameters:
+      - $ref: '#/components/parameters/OrgID'
+    get:
+      operationId: listDNSProviders
+      tags: [ DNS providers ]
+      summary: List the DNS providers
+      description: |
+        **Minimum role:** `viewer`.
+
+        The providers RuaLens can connect to, by name, with the fields of their credentials.
+      x-rualens-min-role: viewer
+      responses:
+        '200':
+          description: The providers.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/DNSProvider' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/orgs/{orgID}/dns-connections:
+    parameters:
+      - $ref: '#/components/parameters/OrgID'
+    get:
+      operationId: listDNSConnections
+      tags: [ DNS providers ]
+      summary: List DNS provider connections
+      x-rualens-min-role: viewer
+      responses:
+        '200':
+          description: The connections, oldest first, without their secrets.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/DNSConnection' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+      description: |
+        **Minimum role:** `viewer`.
+    post:
+      operationId: createDNSConnection
+      tags: [ DNS providers ]
+      summary: Connect a DNS provider account
+      description: |
+        **Minimum role:** `admin`.
+
+        Connects with the credentials and lists the zones of the account, or
+        reads each zone given for providers that cannot list them. Nothing
+        is saved when that fails.
+      x-rualens-min-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DNSConnectionCreate' }
+      responses:
+        '201':
+          description: The connection.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DNSConnection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/orgs/{orgID}/dns-connections/{connectionID}:
+    parameters:
+      - $ref: '#/components/parameters/OrgID'
+      - $ref: '#/components/parameters/DNSConnectionID'
+    patch:
+      operationId: updateDNSConnection
+      tags: [ DNS providers ]
+      summary: Update a DNS provider connection
+      description: |
+        **Minimum role:** `admin`.
+
+        Connects again with the resulting credentials before saving, like a new connection.
+      x-rualens-min-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DNSConnectionUpdate' }
+      responses:
+        '200':
+          description: The connection.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DNSConnection' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      operationId: deleteDNSConnection
+      tags: [ DNS providers ]
+      summary: Remove a DNS provider connection
+      description: |
+        **Minimum role:** `admin`.
+
+        Removes the credentials from RuaLens; nothing changes at the provider.
+      x-rualens-min-role: admin
+      responses:
+        '204': { $ref: '#/components/responses/NoContent' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/orgs/{orgID}/dns-connections/{connectionID}/check:
+    parameters:
+      - $ref: '#/components/parameters/OrgID'
+      - $ref: '#/components/parameters/DNSConnectionID'
+    post:
+      operationId: checkDNSConnection
+      tags: [ DNS providers ]
+      summary: Check a DNS provider connection
+      description: |
+        **Minimum role:** `admin`.
+
+        Connects with the stored credentials and refreshes the zones. A
+        failure is recorded in `last_error`, and the zones are kept.
+      x-rualens-min-role: admin
+      responses:
+        '200':
+          description: The connection after the check.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DNSConnection' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /api/v1/orgs/{orgID}/senders:
     parameters:
@@ -2484,6 +2820,11 @@ components:
       in: path
       required: true
       schema: { type: string, format: uuid }
+    DNSConnectionID:
+      name: connectionID
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     SourceID:
       name: sourceID
       in: path
@@ -3074,7 +3415,7 @@ components:
 
     Domain:
       type: object
-      required: [ id, name, created_at, messages_30d, compliant_30d, last_report_at, policy, dns_checked_at, daily, sources ]
+      required: [ id, name, created_at, messages_30d, compliant_30d, last_report_at, policy, dns_checked_at, daily, sources, dns ]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
@@ -3096,6 +3437,174 @@ components:
           type: array
           description: The sources that receive the domain's reports.
           items: { $ref: '#/components/schemas/SourceLink' }
+        dns:
+          description: The DNS provider connection serving the domain's zone; null when none does.
+          oneOf:
+            - $ref: '#/components/schemas/DomainDNS'
+            - type: 'null'
+
+    DomainDNS:
+      type: object
+      required: [ connection_id, connection_name, kind, zone ]
+      properties:
+        connection_id: { type: string, format: uuid }
+        connection_name: { type: string }
+        kind: { type: string, description: The provider, e.g. cloudflare. }
+        zone: { type: string, description: The zone holding the domain's records. }
+
+    DNSProvider:
+      type: object
+      required: [ id, name, group, fields, lists_zones ]
+      properties:
+        id: { type: string, examples: [ cloudflare ] }
+        name: { type: string }
+        group: { type: string, enum: [ cloud, managed, hosting, registrar, self_hosted ] }
+        fields:
+          type: array
+          items: { $ref: '#/components/schemas/DNSProviderField' }
+        lists_zones:
+          type: boolean
+          description: False for providers that cannot list the zones of an account, which are then given by hand.
+
+    DNSProviderField:
+      type: object
+      required: [ key, label, type, secret, optional ]
+      properties:
+        key: { type: string, description: The name of the value in `config` or `secret`. }
+        label: { type: string }
+        type: { type: string, enum: [ text, password, textarea, select ] }
+        secret: { type: boolean, description: Secret values go in `secret` and are never returned. }
+        optional: { type: boolean }
+        options:
+          type: array
+          description: The values of a select field.
+          items: { type: string }
+        default: { type: string, description: The value used when an optional field is left empty. }
+        placeholder: { type: string }
+        help: { type: string }
+
+    DNSConnection:
+      type: object
+      required: [ id, name, kind, config, zones, manual_zones, checked_at, last_error, created_at, domains ]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        kind: { type: string }
+        config:
+          type: object
+          description: The values of the fields that are not secret.
+          additionalProperties: { type: string }
+        zones:
+          type: array
+          description: The zones the account serves, lowercase, without the final dot.
+          items: { type: string }
+        manual_zones: { type: boolean, description: The zones were given by hand. }
+        checked_at: { $ref: '#/components/schemas/NullableDateTime' }
+        last_error: { type: string, description: The error of the last check; empty when it succeeded. }
+        created_at: { $ref: '#/components/schemas/DateTime' }
+        domains:
+          type: array
+          description: The organization's domains whose zone the connection serves.
+          items:
+            type: object
+            required: [ id, name, zone ]
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              zone: { type: string }
+
+    DNSConnectionCreate:
+      type: object
+      required: [ kind, secret ]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, description: Defaults to the provider's name. }
+        kind: { type: string }
+        config:
+          type: object
+          description: The values of the fields that are not secret.
+          additionalProperties: { type: string }
+        secret:
+          type: object
+          description: The values of the secret fields.
+          additionalProperties: { type: string }
+        zones:
+          type: array
+          description: The zones, for providers that cannot list them.
+          maxItems: 1000
+          items: { type: string }
+
+    DNSConnectionUpdate:
+      type: object
+      additionalProperties: false
+      description: Fields left out keep their value.
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        kind: { type: string, description: Must be the connection's provider if set. }
+        config:
+          type: object
+          description: Replaces the values of the fields that are not secret.
+          additionalProperties: { type: string }
+        secret:
+          type: object
+          description: Secret values to replace; the others are kept.
+          additionalProperties: { type: string }
+        zones:
+          type: array
+          description: Replaces the zones, for providers that cannot list them.
+          minItems: 1
+          maxItems: 1000
+          items: { type: string }
+
+    BulkDomainsResult:
+      type: object
+      required: [ summary, results ]
+      properties:
+        summary:
+          type: object
+          required: [ added, exists, duplicate, invalid, published, failed ]
+          properties:
+            added: { type: integer }
+            exists: { type: integer }
+            duplicate: { type: integer }
+            invalid: { type: integer }
+            published: { type: integer, description: Records created or updated through a DNS provider. }
+            failed: { type: integer, description: Records a DNS provider failed to change. }
+        results:
+          type: array
+          items:
+            type: object
+            required: [ line, input, name, status, domain_id, dmarc, authorization ]
+            properties:
+              line: { type: integer, description: 'The index of the domain in the request, from 0.' }
+              input: { type: string }
+              name: { type: string, description: The domain name as stored. }
+              status: { type: string, enum: [ added, exists, duplicate, invalid ] }
+              error: { type: string }
+              domain_id: { type: [ string, 'null' ], format: uuid }
+              dmarc:
+                description: The DMARC record with the rua address; null without rua or for invalid lines.
+                oneOf:
+                  - $ref: '#/components/schemas/BulkRecord'
+                  - type: 'null'
+              authorization:
+                description: The authorization record of an external report destination; null when none is needed.
+                oneOf:
+                  - $ref: '#/components/schemas/BulkRecord'
+                  - type: 'null'
+
+    BulkRecord:
+      type: object
+      required: [ name, record, status ]
+      properties:
+        name: { type: string }
+        record: { type: string }
+        status:
+          type: string
+          enum: [ manual, created, updated, unchanged, failed ]
+          description: '`manual`: publish the record by hand, as no connection serves its zone or publish was not set.'
+        connection: { type: string, description: The DNS provider connection the record was published through. }
+        error: { type: string }
 
     DomainDay:
       type: object
@@ -3134,6 +3643,8 @@ components:
         message: { type: string }
         term: { type: string, description: The include or redirect of the SPF record the finding comes from. }
         fix: { type: string, description: The corrected record, when the fix is mechanical. }
+        fix_name: { type: string, description: 'The full name of the record the fix changes, e.g. _dmarc.example.com.' }
+        fix_old: { type: string, description: The record the fix replaces; absent when it adds a record. }
 
     DNSRecordCheck:
       type: object
@@ -3308,6 +3819,49 @@ components:
         type: { type: string }
         name: { type: string }
         value: { type: string }
+
+    DomainOnboarding:
+      type: object
+      required: [ complete, domain, added_at, first_report_at, steps, wait_days, overdue ]
+      properties:
+        complete: { type: boolean, description: The domain received an aggregate report. }
+        domain: { type: string }
+        added_at: { $ref: '#/components/schemas/DateTime' }
+        first_report_at: { $ref: '#/components/schemas/NullableDateTime' }
+        steps:
+          type: array
+          description: The steps, in order.
+          items: { $ref: '#/components/schemas/OnboardingStep' }
+        wait_days: { type: integer, description: 'Days to wait for the first report before the `first_report_missing` alert fires.' }
+        overdue: { type: boolean, description: No report arrived within `wait_days`. }
+
+    OnboardingStep:
+      type: object
+      required: [ step, status ]
+      properties:
+        step: { type: string, enum: [ dmarc_record, report_address, authorization, source, first_report ] }
+        status:
+          type: string
+          enum: [ done, pending, problem, unknown ]
+          description: '`unknown` when the step could not be checked, such as a failed DNS lookup.'
+        problem:
+          type: string
+          enum: [ dmarc_missing, dmarc_multiple, rua_missing, rua_elsewhere, destination_refused, destination_unchecked, no_source, source_failing ]
+          description: What is wrong, for the problem and unknown statuses.
+        addresses:
+          type: array
+          description: |
+            The rua addresses of the DMARC record; for `rua_elsewhere`, the
+            addresses the organization's sources read instead.
+          items: { type: string }
+        hosts:
+          type: array
+          description: External report destinations that refuse or could not be checked.
+          items: { type: string }
+        sources:
+          type: array
+          description: The sources expected to receive the reports.
+          items: { type: string }
 
     RolloutStatus:
       type: object
@@ -3535,7 +4089,7 @@ components:
 
     Source:
       type: object
-      required: [ id, name, kind, config, has_secret, enabled, poll_interval_seconds, next_poll_at, running, last_run_at, last_success_at, last_status, last_error, needs_reconnect, created_at, account, reports_imported, domains, manual_domain_ids ]
+      required: [ id, name, kind, config, has_secret, enabled, poll_interval_seconds, next_poll_at, running, last_run_at, last_success_at, last_status, last_error, needs_reconnect, created_at, account, reports_imported, domains, manual_domain_ids, mailbox_address ]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
@@ -3567,6 +4121,7 @@ components:
           type: array
           description: The domains linked by hand.
           items: { type: string, format: uuid }
+        mailbox_address: { type: string, description: 'The address of the mailbox the source reads, where reports are sent; empty when unknown.' }
 
     SourceCreate:
       type: object
@@ -3717,7 +4272,7 @@ components:
 
     AlertType:
       type: string
-      enum: [ new_failing_sender, pass_rate_drop, missing_reports, source_failure, dns_change, rollout_ready, tls_failures ]
+      enum: [ new_failing_sender, pass_rate_drop, missing_reports, source_failure, dns_change, rollout_ready, tls_failures, first_report_missing ]
 
     AlertState:
       type: string
@@ -3734,7 +4289,8 @@ components:
           description: |
             Thresholds of the type: `new_failing_sender` min_messages and
             lookback_days; `pass_rate_drop` drop_points and min_messages;
-            `missing_reports` days; `source_failure` and `dns_change` hours;
+            `missing_reports` and `first_report_missing` days; `source_failure`
+            and `dns_change` hours;
             `tls_failures` failure_percent and min_sessions; none for
             `rollout_ready`.
         channel_ids:
