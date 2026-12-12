@@ -1,4 +1,4 @@
-# Synced from rualens/rualens v0.9.0 by scripts/sync-openapi.mjs: do not edit.
+# Synced from rualens/rualens v0.10.0 by scripts/sync-openapi.mjs: do not edit.
 # SPDX-License-Identifier: MIT-0
 #
 # This specification is licensed under MIT-0 (see LICENSE-OPENAPI), unlike the
@@ -7,7 +7,7 @@ openapi: 3.1.0
 info:
   title: RuaLens API
   # Replaced with the version of the server that serves the document.
-  version: '0.9.0'
+  version: '0.10.0'
   summary: HTTP API of RuaLens, a self-hosted DMARC report analyzer.
   description: |
     The API the RuaLens web UI uses, open to scripts and integrations.
@@ -1458,6 +1458,35 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/orgs/{orgID}/dns-changes:
+    parameters:
+      - $ref: '#/components/parameters/OrgID'
+    get:
+      operationId: listDNSChanges
+      tags: [ Domains ]
+      summary: List DNS record changes in a period
+      description: |
+        **Minimum role:** `viewer`.
+
+        Changes of the tracked records of the organization's domains detected
+        in the period, oldest first, without the first value seen of each
+        record. At most 1000 are returned.
+      x-rualens-min-role: viewer
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/DomainFilter'
+      responses:
+        '200':
+          description: The changes.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/OrgDNSChange' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
 
   /api/v1/orgs/{orgID}/domains/{domainID}/dns/apply:
     parameters:
@@ -3645,6 +3674,7 @@ components:
         fix: { type: string, description: The corrected record, when the fix is mechanical. }
         fix_name: { type: string, description: 'The full name of the record the fix changes, e.g. _dmarc.example.com.' }
         fix_old: { type: string, description: The record the fix replaces; absent when it adds a record. }
+        fix_type: { type: string, description: 'The type of the fixed record when it is not TXT, such as MX. Only TXT fixes can be applied through a DNS provider.' }
 
     DNSRecordCheck:
       type: object
@@ -3660,7 +3690,7 @@ components:
 
     DKIMKey:
       type: object
-      required: [ selector, source, records, testing, revoked, findings ]
+      required: [ selector, source, records, testing, revoked, findings, first_seen, last_seen, key_since, key_changed ]
       properties:
         selector: { type: string }
         source: { type: string, enum: [ reports, manual ] }
@@ -3674,6 +3704,19 @@ components:
         findings:
           type: array
           items: { $ref: '#/components/schemas/DNSFinding' }
+        first_seen:
+          $ref: '#/components/schemas/NullableDateTime'
+          description: Start of the first aggregate report showing a signature of the domain with this selector.
+        last_seen:
+          $ref: '#/components/schemas/NullableDateTime'
+          description: End of the last aggregate report showing a signature of the domain with this selector.
+        key_since:
+          $ref: '#/components/schemas/NullableDateTime'
+          description: When the current key was first seen published; null when none is published or it was not checked yet.
+        key_changed:
+          type: boolean
+          description: >-
+            `key_since` is a change of key. False when the key has not changed since RuaLens started checking the selector, so it is older than `key_since`.
 
     DKIMSelector:
       type: object
@@ -3735,7 +3778,7 @@ components:
 
     DNSCheck:
       type: object
-      required: [ domain, dmarc, spf, dkim, mta_sts, bimi ]
+      required: [ domain, dmarc, spf, dkim, mta_sts, bimi, mx ]
       properties:
         domain: { type: string }
         dmarc: { $ref: '#/components/schemas/DNSRecordCheck' }
@@ -3752,6 +3795,12 @@ components:
           oneOf:
             - type: 'null'
             - $ref: '#/components/schemas/BIMICheck'
+        mx:
+          description: >-
+            The MX records of the domain, as preference and host ("0 ." for a null MX), with the records to publish when the domain looks parked: no MX host and no mail passing DMARC in the last 30 days.
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/DNSRecordCheck'
 
     SPFNode:
       type: object
@@ -3804,6 +3853,15 @@ components:
           description: Empty when no record is published.
           items: { type: string }
         changed_at: { $ref: '#/components/schemas/DateTime' }
+
+    OrgDNSChange:
+      allOf:
+        - $ref: '#/components/schemas/DNSChange'
+        - type: object
+          required: [ domain_id, domain ]
+          properties:
+            domain_id: { type: string, format: uuid }
+            domain: { type: string }
 
     RolloutStep:
       type: object
@@ -4214,17 +4272,37 @@ components:
       properties:
         signing_secret: { type: string }
 
+    ChatChannelConfig:
+      type: object
+      additionalProperties: false
+      description: Settings of a Slack, Microsoft Teams or Discord channel.
+      properties:
+        language: { type: string, description: Language of the messages; the instance default when absent. }
+
+    ChatChannelSecret:
+      type: object
+      required: [ url ]
+      additionalProperties: false
+      description: |
+        The incoming webhook URL of a chat channel, stored encrypted and never
+        returned: a Slack incoming webhook (hooks.slack.com/services/…), a
+        Microsoft Teams workflow webhook (logic.azure.com or
+        powerplatform.com) or a Discord webhook (discord.com/api/webhooks/…).
+      properties:
+        url: { type: string, format: uri }
+
     NotificationChannel:
       type: object
       required: [ id, name, kind, config, has_secret, last_delivery_at, last_delivery_status, last_delivery_error, created_at, updated_at ]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
-        kind: { type: string, enum: [ email, webhook ] }
+        kind: { type: string, enum: [ email, webhook, slack, teams, discord ] }
         config:
           anyOf:
             - $ref: '#/components/schemas/EmailChannelConfig'
             - $ref: '#/components/schemas/WebhookChannelConfig'
+            - $ref: '#/components/schemas/ChatChannelConfig'
         has_secret: { type: boolean }
         last_delivery_at:
           $ref: '#/components/schemas/NullableDateTime'
@@ -4249,12 +4327,17 @@ components:
       additionalProperties: false
       properties:
         name: { type: string, minLength: 1, maxLength: 100 }
-        kind: { type: string, enum: [ email, webhook ] }
+        kind: { type: string, enum: [ email, webhook, slack, teams, discord ] }
         config:
           anyOf:
             - $ref: '#/components/schemas/EmailChannelConfig'
             - $ref: '#/components/schemas/WebhookChannelConfig'
-        secret: { $ref: '#/components/schemas/WebhookChannelSecret' }
+            - $ref: '#/components/schemas/ChatChannelConfig'
+        secret:
+          anyOf:
+            - $ref: '#/components/schemas/WebhookChannelSecret'
+            - $ref: '#/components/schemas/ChatChannelSecret'
+          description: Required for a chat channel when creating it.
 
     ChannelUpdate:
       type: object
@@ -4267,12 +4350,17 @@ components:
           anyOf:
             - $ref: '#/components/schemas/EmailChannelConfig'
             - $ref: '#/components/schemas/WebhookChannelConfig'
-        secret: { $ref: '#/components/schemas/WebhookChannelSecret' }
+            - $ref: '#/components/schemas/ChatChannelConfig'
+        secret:
+          anyOf:
+            - $ref: '#/components/schemas/WebhookChannelSecret'
+            - $ref: '#/components/schemas/ChatChannelSecret'
+          description: Required for a chat channel when creating it.
         rotate_secret: { type: boolean, description: Replaces a webhook's signing secret with a generated one. }
 
     AlertType:
       type: string
-      enum: [ new_failing_sender, pass_rate_drop, missing_reports, source_failure, dns_change, rollout_ready, tls_failures, first_report_missing ]
+      enum: [ new_failing_sender, pass_rate_drop, missing_reports, source_failure, dns_change, rollout_ready, tls_failures, first_report_missing, dkim_rotation ]
 
     AlertState:
       type: string
@@ -4291,8 +4379,10 @@ components:
             lookback_days; `pass_rate_drop` drop_points and min_messages;
             `missing_reports` and `first_report_missing` days; `source_failure`
             and `dns_change` hours;
-            `tls_failures` failure_percent and min_sessions; none for
-            `rollout_ready`.
+            `tls_failures` failure_percent and min_sessions; `dkim_rotation`
+            months (a key may stay unchanged, 1 to 60, also used by the DNS
+            checks) and gone_days (without the selector in reports, 7 to 60);
+            none for `rollout_ready`.
         channel_ids:
           type: array
           items: { type: string, format: uuid }
