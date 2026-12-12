@@ -10,7 +10,7 @@ sidebar:
 On the server, clone the repository at the release you want to run, and create `.env`:
 
 ```sh
-git clone --branch v0.9.0 https://github.com/rualens/rualens.git
+git clone --branch v0.10.0 https://github.com/rualens/rualens.git
 cd rualens/deploy
 ./setup.sh
 ```
@@ -101,10 +101,10 @@ With `external`, the proxy in front chooses the key exchange (see
 pulls a newer release by surprise:
 
 ```sh
-RUALENS_VERSION=0.9.0
+RUALENS_VERSION=0.10.0
 ```
 
-Images are tagged with the full version (`0.9.0`), the minor version (`0.9`, which follows its patch releases) and
+Images are tagged with the full version (`0.10.0`), the minor version (`0.10`, which follows its patch releases) and
 `latest`. The Zitadel version is set by `compose.yml` of each release, as the login pages are built for it. See [Upgrading](/upgrade/) before changing it.
 
 ## 5. Start

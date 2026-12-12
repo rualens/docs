@@ -73,7 +73,7 @@ in `.env` later does not change them in PostgreSQL: change them in both places, 
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| `RUALENS_VERSION` | `latest` | Tag of the `rualens-core`, `rualens-ui` and `rualens-login` images. Pin it to a release, such as `0.9.0`. See [Upgrading](/upgrade/). |
+| `RUALENS_VERSION` | `latest` | Tag of the `rualens-core`, `rualens-ui` and `rualens-login` images. Pin it to a release, such as `0.10.0`. See [Upgrading](/upgrade/). |
 
 ## Compose
 
