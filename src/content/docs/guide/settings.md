@@ -44,7 +44,7 @@ from a group mapping is changed in the mapping.
 
 ## Notifications
 
-![The Notifications tab: two channels, Ops chat, a webhook, and Security team, an email channel with two addresses that receives the weekly digest, each with its last delivery and a Send test button.](../../../assets/guide/settings-notifications.png)
+![The Notifications tab: five channels, Discord alerts, Ops on Teams and Security on Slack with the logo of their service, Ops chat, a webhook, and Security team, an email channel with two addresses that receives the weekly digest, each with its last delivery and a Send test button.](../../../assets/guide/settings-notifications.png)
 
 The channels that receive the [alerts](/guide/alerts/#notifications):
 
@@ -52,12 +52,24 @@ The channels that receive the [alerts](/guide/alerts/#notifications):
   server's outgoing email.
 - **Webhook**: a URL that receives a signed POST request for each alert. The signing secret is shown once; the
   `X-RuaLens-Signature` header is an HMAC-SHA256 of the timestamp and the body, for the receiver to check.
+- **Slack**, **Microsoft Teams** and **Discord**: the incoming webhook URL of a channel, which receives a message for
+  each alert, opened and resolved, with a button to open it in RuaLens. Anyone with the URL can post to the channel,
+  so RuaLens stores it encrypted and never shows it again; editing the channel keeps it unless a new one is entered.
+  Added in v0.10.
 
-Each channel has a language for its messages. **Send test** sends a test message and shows the last delivery.
+| Service | Where to create the URL | Accepted URLs |
+| --- | --- | --- |
+| Slack | Create a Slack app with incoming webhooks turned on, and add a webhook to the channel. | `https://hooks.slack.com/services/…` (and `hooks.slack-gov.com`) |
+| Microsoft Teams | In the channel, open **Workflows** and choose **Post to a channel when a webhook request is received**, then copy its URL. | Workflow URLs on `*.logic.azure.com`, `*.powerplatform.com` or `*.powerautomate.com`, and connector URLs on `*.webhook.office.com` |
+| Discord | In the channel settings, **Integrations**, **Webhooks**, **New Webhook**, then **Copy Webhook URL**. | `https://discord.com/api/webhooks/…` (and `discordapp.com`, `ptb.discord.com`, `canary.discord.com`) |
+
+![The Add channel dialog with Microsoft Teams chosen among Email, Webhook, Slack, Microsoft Teams and Discord: the name, the webhook URL with where to find it in Teams, and the language of the alerts.](../../../assets/guide/chat-channel.png)
+
+Email and chat channels have a language for their messages. **Send test** sends a test message and shows the last delivery.
 
 ## Alert rules
 
-![The Alert rules tab listing the eight rules, from DNS record change and First report missing to TLS failures, each with its description, thresholds such as Days without reports: 3, the channels it notifies and an Edit button.](../../../assets/guide/settings-alerts.png)
+![The Alert rules tab listing the nine rules, from DKIM key rotation and DNS record change to TLS failures, each with its description, thresholds such as Days without reports: 3, the channels it notifies and an Edit button.](../../../assets/guide/settings-alerts.png)
 
 Which alerts are raised, their thresholds and the channels each one notifies. **Edit** turns a rule on or off and
 changes its thresholds and channels. The [Alerts](/guide/alerts/#alert-rules) page describes every rule.

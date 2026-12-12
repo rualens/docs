@@ -33,15 +33,17 @@ has thresholds and notifies the channels you pick.
 | **First report missing** | A domain added some days ago has not received any aggregate report yet. The alert lists the likely causes, as in the [onboarding](/guide/domains/#waiting-for-the-first-report) of the domain. | Days since the domain was added (1 to 30, 3 by default). |
 | **Source failure** | A source keeps failing, for example because of expired credentials. | Hours without a successful check. |
 | **DNS record change** | The DMARC or SPF record of a domain changes, appears or disappears. | Hours the alert stays open after the change. |
+| **DKIM key rotation** | A DKIM key has not changed for many months, or a selector stopped appearing in reports while its key is still published (see [DKIM key rotation](/guide/domains/#dkim-key-rotation)). Added in v0.10: organizations that already had a notification channel find it turned off. | Months a key may stay unchanged (1 to 60, 12 by default); days without the selector in reports (7 to 60, 30 by default). |
 | **Ready for the next policy step** | A domain meets the criteria for the next step of its [policy rollout](/guide/domains/#policy-rollout). | |
 | **TLS failures** | Too many senders could not deliver mail to a domain over TLS on the last complete day. | Share of failed sessions; minimum sessions in the day. |
 
 ## Notifications
 
-Alerts are sent to the notification channels of the organization: a list of email addresses, or a webhook that
-receives a signed POST request for each alert. Without a channel, alerts are only listed on the Alerts page; the
+Alerts are sent to the notification channels of the organization: a list of email addresses, a webhook that
+receives a signed POST request for each alert, or a Slack, Microsoft Teams or Discord channel, which gets a message
+for each alert opened or resolved. Without a channel, alerts are only listed on the Alerts page; the
 default rules are turned on when the first channel is added. Set channels up in
 [Settings, Notifications](/guide/settings/#notifications). An email channel can also receive the **weekly digest**,
-sent every Monday: pass rates, new senders and open alerts of the last week.
+sent every Monday: pass rates, new senders and open alerts of the last week. The digest goes to email channels only.
 
 Email needs the server's outgoing email set up by the administrator (see [Email](/install/email/)).
