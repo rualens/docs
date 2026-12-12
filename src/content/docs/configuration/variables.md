@@ -120,7 +120,7 @@ empty, the email server set in the Instance page is used, and email is off when 
 
 | Variable | Default | Compose | Description |
 | --- | --- | --- | --- |
-| `RUALENS_DNS_ALLOW_PRIVATE` | `false` | `.env` | Allow [DNS provider](/guide/dns-providers/) connections to private, loopback and link-local addresses, such as a BIND server or a control panel on the same network. Added in v0.9. |
+| `RUALENS_DNS_ALLOW_PRIVATE` | `false` | `.env` | Allow [DNS provider](/guide/dns-providers/) connections to private, loopback and link-local addresses, such as a BIND server or a control panel on the same network. |
 
 ## Enrichment
 

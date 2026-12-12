@@ -18,10 +18,6 @@ source receives the domain's reports. Deleting a domain, from its menu, deletes 
 
 ## Adding domains in bulk
 
-:::note[Added in v0.9]
-Adding domains in bulk is new in RuaLens 0.9.
-:::
-
 **Add in bulk**, next to **Add domain**, adds up to 1,000 domains at once. Paste the names, one per line, or choose a
 CSV or text file, whose first column is read. Lines that are not domain names are listed first, marked **Invalid** or
 **Repeated**; domains the organization already has are marked **Already there**.
@@ -57,10 +53,6 @@ to run **Check DNS** now. RuaLens checks the DNS records of every domain every s
 The tabs below hold the details: **Overview**, **DNS records**, **Senders**, **Reports** and **History**.
 
 ### Waiting for the first report
-
-:::note[Added in v0.9]
-The onboarding of a new domain is new in RuaLens 0.9.
-:::
 
 Until its first aggregate report arrives, a domain's page shows the steps that bring it in, each done, pending or with
 the problem to fix:
@@ -106,10 +98,6 @@ The records as published, looked up live, each with a **Copy** button and its fi
 - **BIMI**: the record and, when one is published, the logo and its checks.
 
 ### Applying a suggested fix
-
-:::note[Added in v0.9]
-Applying a fix through a DNS provider is new in RuaLens 0.9.
-:::
 
 Many findings come with the record that fixes them: a missing or broken DMARC record, an SPF record with a missing or
 permissive `all` or a repeated include, a TLS-RPT record sending reports to the DMARC report address, a new MTA-STS id, or the authorization

@@ -5,10 +5,6 @@ sidebar:
   order: 8
 ---
 
-:::note[Added in v0.9]
-DNS providers are new in RuaLens 0.9. Before, every record RuaLens suggested had to be copied to the DNS by hand.
-:::
-
 A DNS provider connection is an account at the service that hosts the zones of your domains. With one, RuaLens
 publishes the records it suggests instead of leaving them for you to copy:
 
