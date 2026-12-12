@@ -10,7 +10,7 @@ sidebar:
 Domains are added on their own when their first report arrives. Add one ahead of time with **Add domain** to check
 its DNS records before any report comes in.
 
-![The Domains page with an Add domain button, a search box and four domains, each with its DMARC policy, pass rate, a trend line, messages over 30 days, the time of the last report and a status: Healthy for lumen-outfitters.example and lumenshop.example, Low pass rate for lumen-events.example and lumen.example.](../../../assets/guide/domains.png)
+![The Domains page with Add in bulk and Add domain buttons, a search box and five domains, each with its DMARC policy, pass rate, a trend line, messages over 30 days, the time of the last report and a status: Healthy for lumen-outfitters.example and lumenshop.example, Low pass rate for lumen-events.example and lumen.example, No recent reports for lumen-travel.example, which has had none yet.](../../../assets/guide/domains.png)
 
 Each row shows the published policy, the DMARC pass rate with its trend, the messages of the last 30 days, the last
 report and a status: **Healthy**, **Low pass rate**, **No recent reports** or **No connected source**, when no
@@ -25,6 +25,8 @@ Adding domains in bulk is new in RuaLens 0.9.
 **Add in bulk**, next to **Add domain**, adds up to 1,000 domains at once. Paste the names, one per line, or choose a
 CSV or text file, whose first column is read. Lines that are not domain names are listed first, marked **Invalid** or
 **Repeated**; domains the organization already has are marked **Already there**.
+
+![The Add domains in bulk dialog with five pasted lines, among them lumenshop.example, which the organization already has, and "not a domain"; the report address dmarc@lumen-outfitters.example, the option to publish the DMARC records through the connected DNS providers turned on, and the Add 5 domains button.](../../../assets/guide/domains-bulk.png)
 
 Give the **Report address (rua)**, the address of a mailbox a [source](/guide/sources/) reads, to have RuaLens list
 the records each domain needs: its DMARC record and, when the address is on another domain, the
@@ -71,13 +73,15 @@ the problem to fix:
 | **A source fetches the reports** | An enabled source receives the domain's reports and its last check succeeded. |
 | **First aggregate report received** | A report has arrived. |
 
+![The overview of lumen-travel.example, added on Dec 8, 2026 with no report yet: the card Waiting for the first report, marked No report after 3 days, with DMARC record published, reports sent to dmarc@lumen-outfitters.example, external destinations accepting the reports and the source DMARC mailbox done, and First aggregate report received still pending; below, the policy rollout at monitor.](../../../assets/guide/domain-onboarding.png)
+
 Receivers send aggregate reports once a day, so the first one usually arrives within two days of publishing the DMARC
 record. When none has come some days after the domain was added, the card says so and the
 [First report missing](/guide/alerts/#alert-rules) alert lists the likely causes.
 
 ### Overview
 
-![The overview of lumenshop.example: the five DNS cards (DMARC OK, SPF 2/10, DKIM 2 keys, MTA-STS and BIMI not set up), the tabs, and the policy rollout at step 3 of 5, Quarantine 50% since Nov 15, 2026, ready for the next step, with the record to publish for quarantine 100%.](../../../assets/guide/domain-overview.png)
+![The overview of lumenshop.example: the five DNS cards (DMARC OK, SPF 2/10, DKIM 2 keys, MTA-STS and BIMI not set up), the tabs, and the policy rollout at step 3 of 5, Quarantine 50% since Nov 21, 2026, not ready yet: one blocker, 784 failing messages from senders that look legitimate but are not approved, and the record to publish for quarantine 100% with Apply and Copy buttons.](../../../assets/guide/domain-overview.png)
 
 The overview shows the [policy rollout](#policy-rollout), the domain's figures and pass rates over the period, where
 dashed vertical lines mark DNS changes, and the **findings**: every problem or note the DNS checks found, marked
@@ -88,7 +92,7 @@ address points to, or to link the domain to an existing source.
 
 The records as published, looked up live, each with a **Copy** button and its findings:
 
-![The DNS records tab of lumen-outfitters.example: the five DNS cards, then the DMARC record v=DMARC1; p=reject with rua and ruf addresses, and a table explaining each tag with its value and meaning.](../../../assets/guide/domain-dns.png)
+![The DNS records tab of lumen-outfitters.example: the five DNS cards, a line saying that the records are in the zone lumen-outfitters.example connected through Demo DNS, then the DMARC record v=DMARC1; p=reject with rua and ruf addresses, and a table explaining each tag with its value and meaning.](../../../assets/guide/domain-dns.png)
 
 - **DMARC**: every tag with its value, its default when absent, and its meaning. RuaLens also checks that the report
   addresses accept the reports: a `rua` or `ruf` address on another domain needs that domain to publish a
@@ -118,6 +122,8 @@ same name stay as they are, and RuaLens refuses the change when the record chang
 The change shows at once in the domain's [History](#history) and in the audit log. DNS resolvers may keep returning the
 old record until its TTL expires, so the checks can show it for a while.
 
+![The Apply dialog for the TXT record of lumen-travel.example: the published SPF record v=spf1 include:_spf.google.com and the new one ending with ~all, changed through the Demo DNS connection in the zone lumen-travel.example, with the Cancel and Apply the change buttons.](../../../assets/guide/dns-fix.png)
+
 ![The SPF lookups of lumen-outfitters.example: 6 of 10 DNS lookups and 0 of 2 void lookups, and the tree of the record's includes, from _spf.google.com with its three netblocks to sendgrid.net and mail.zendesk.com, each with its record and its lookups; below, the DKIM keys with a warning for a 1,024-bit key.](../../../assets/guide/domain-spf.png)
 
 ### Senders and Reports
@@ -130,7 +136,7 @@ page. The **Reports** tab lists its aggregate reports, the latest first.
 Every change the periodic checks found in the DMARC, SPF, DKIM, MTA-STS, TLS-RPT and BIMI records, with the old and
 the new value. The **DNS record change** [alert rule](/guide/alerts/#alert-rules) notifies these changes.
 
-![The History tab of lumenshop.example: the DMARC record changed on Nov 15, 2026 from p=none to p=quarantine; pct=50, and the first values seen of the DKIM, BIMI, TLS-RPT, MTA-STS and SPF records.](../../../assets/guide/domain-history.png)
+![The History tab of lumenshop.example: the DMARC record changed on Nov 21, 2026 from p=none to p=quarantine; pct=50, and the first values seen of the DMARC, DKIM, BIMI, TLS-RPT, MTA-STS and SPF records.](../../../assets/guide/domain-history.png)
 
 ## Policy rollout
 
@@ -162,6 +168,8 @@ record after you confirm, as for a [suggested fix](#applying-a-suggested-fix), a
 then. A step the domain is not ready for needs a second confirmation, **Apply it anyway**, after the list of what still
 blocks it.
 
-![The policy rollout of lumen-events.example, not ready yet: at monitor for 25 days, 3,260 messages, no approved senders and 794 failing messages from unapproved senders that look legitimate; two blockers ask to approve senders on the Senders page, and the record for quarantine 25% is suggested once they are resolved.](../../../assets/guide/domain-blockers.png)
+![The Apply dialog for the next policy step of lumen-events.example: the record at _dmarc.lumen-events.example moves from p=none to p=quarantine; pct=25, a warning that the step is not safe yet because two things still block it, and the Apply it anyway checkbox.](../../../assets/guide/rollout-apply.png)
+
+![The policy rollout of lumen-events.example, not ready yet: at monitor for 25 days, 3,365 messages, no approved senders and 823 failing messages from unapproved senders that look legitimate; two blockers ask to approve senders on the Senders page, and the record for quarantine 25% is suggested once they are resolved, with Apply and Copy buttons.](../../../assets/guide/domain-blockers.png)
 
 Subdomains follow the domain's policy unless the record sets `sp=` for them.

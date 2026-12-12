@@ -8,7 +8,7 @@ sidebar:
 RuaLens runs the alert rules of each organization every hour (an interval the administrator can change), and raises
 an alert when a rule's condition is met. An alert resolves on its own when the condition clears.
 
-![The Alerts page with a filter box, five open alerts: a domain ready for the next policy step, a pass rate drop and three new failing senders, each with its type, domain, age and a Details button.](../../../assets/guide/alerts.png)
+![The Alerts page with a filter box, five open alerts: a first report missing for lumen-travel.example, a pass rate drop and three new failing senders, each with its type, domain, age and a Details button.](../../../assets/guide/alerts.png)
 
 The list filters by type, by text (IP, domain or source) and by state: **Open**, **Resolved** or **All**.
 
@@ -18,7 +18,7 @@ The list filters by type, by text (IP, domain or source) and by state: **Open**,
 was opened, notified and resolved. Depending on the type, it links to the domain, sender, source or reports
 involved, and for a policy step it gives the DMARC record to publish.
 
-![An open alert, "lumenshop.example is ready for p=quarantine at pct=100", with What happened, the evidence and the TXT record to publish at _dmarc.lumenshop.example, the rule with an Edit rule button, and the timeline Opened, Notified to Security team, Still open.](../../../assets/guide/alert-detail.png)
+![An open alert, "No report for lumen-travel.example since it was added on Dec 8, 2026", with What happened, the evidence (added 4 days ago, with a threshold of 3 days), the rule First report missing with an Edit rule button, and the timeline Opened, Notified to Security team, Still open.](../../../assets/guide/alert-detail.png)
 
 ## Alert rules
 

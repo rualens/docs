@@ -99,7 +99,7 @@ Whether the server works, in four parts:
 - **Mailbox sources**: the sources of every organization, with their state, last success and last error. Failing
   sources come first.
 
-![The Status tab: the API, worker and scheduler running, with their processes, version 0.8.0 and last heartbeat, the default and low task queues with nothing pending or failed, and the versions of the app, the interface and the database schema, with migrations applied.](../../../assets/guide/instance-status.png)
+![The Status tab: the API, worker and scheduler running, with their processes, version 0.9.0 and when each was last seen, the default and low task queues with nothing pending or failed, and the versions of the app, the interface and the database schema, with migrations applied; update checks are off.](../../../assets/guide/instance-status.png)
 
 When a process is down, a source is failing or an update is available, the **Instance** item of the sidebar carries
 a mark, red for problems and amber for warnings.
@@ -118,4 +118,4 @@ upgrade, see [Upgrading](/upgrade/).
 Who added or removed instance administrators and who changed the instance settings, with the time. Its retention
 follows the audit log retention of [General](#general).
 
-![The audit log of the instance with two events by owner@demo.rualens.app: Instance settings changed on the Email server, and Instance administrator added for admin@demo.rualens.app.](../../../assets/guide/instance-audit.png)
+![The audit log of the instance with three events by owner@demo.rualens.app: Instance settings changed twice on the Email server, and Instance administrator added for admin@demo.rualens.app.](../../../assets/guide/instance-audit.png)

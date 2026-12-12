@@ -8,7 +8,7 @@ sidebar:
 The dashboard sums up the period for every domain of the organization, or for the domains picked in the menu at
 the top right.
 
-![The dashboard of Lumen Outfitters over the last 30 days: five open alerts under Needs attention, then the figures Messages 141,874, DMARC pass 97.6%, DKIM aligned 95.6%, SPF aligned 60.0% and Blocked 1,864, each with its change, and the Message volume and Pass rates charts.](../../../assets/guide/dashboard.png)
+![The dashboard of Lumen Outfitters over the last 30 days: five open alerts under Needs attention, then the figures Messages 144,338, DMARC pass 97.3%, DKIM aligned 95.3%, SPF aligned 59.7% and Blocked 2,143, each with its change, and the Message volume and Pass rates charts.](../../../assets/guide/dashboard.png)
 
 ## Needs attention
 
@@ -37,7 +37,7 @@ the DMARC, DKIM or SPF pass rate per day, compared with the previous period as a
 
 RuaLens classifies every failing message by its likely cause, from the sender and its authentication results:
 
-![The lower part of the dashboard: Failing mail by cause splits 3,417 failing messages into Spoofing, Misconfiguration, Forwarding and Unverified; Domains lists the four domains with their pass rate and a status; Top senders lists the senders with status, messages, DMARC pass, DKIM and SPF.](../../../assets/guide/dashboard-causes.png)
+![The lower part of the dashboard: Failing mail by cause splits 3,867 failing messages into Spoofing, Misconfiguration, Forwarding and Unverified; Domains lists the five domains with their pass rate and a status, No reports for the newest; Top senders lists the senders with status, messages, DMARC pass, DKIM and SPF.](../../../assets/guide/dashboard-causes.png)
 
 | Cause | Meaning |
 | --- | --- |

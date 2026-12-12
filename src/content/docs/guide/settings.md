@@ -20,7 +20,7 @@ them; what owners and admins can change is noted under each tab.
 
 ## Members
 
-![The Members tab: six members with their role and since when, one whose role comes from a group; the legend of the roles; and a pending invitation for nina.berg@lumen-outfitters.example as viewer, expiring Dec 11, 2026, with Resend and Revoke.](../../../assets/guide/settings-members.png)
+![The Members tab: six members with their role and since when, one whose role comes from a group; the legend of the roles; and a pending invitation for nina.berg@lumen-outfitters.example as viewer, expiring Dec 17, 2026, with Resend and Revoke.](../../../assets/guide/settings-members.png)
 
 The members of the organization and their role: **Owner** (everything), **Admin** (domains, sources, alerts,
 invitations, API tokens and the audit log) or **Viewer** (reports and statistics, read only). See
@@ -57,7 +57,7 @@ Each channel has a language for its messages. **Send test** sends a test message
 
 ## Alert rules
 
-![The Alert rules tab listing the seven rules, from DNS record change to TLS failures, each with its description, thresholds such as Days without reports: 3, the channels it notifies and an Edit button.](../../../assets/guide/settings-alerts.png)
+![The Alert rules tab listing the eight rules, from DNS record change and First report missing to TLS failures, each with its description, thresholds such as Days without reports: 3, the channels it notifies and an Edit button.](../../../assets/guide/settings-alerts.png)
 
 Which alerts are raised, their thresholds and the channels each one notifies. **Edit** turns a rule on or off and
 changes its thresholds and channels. The [Alerts](/guide/alerts/#alert-rules) page describes every rule.

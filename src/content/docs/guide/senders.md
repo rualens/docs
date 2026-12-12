@@ -8,7 +8,7 @@ sidebar:
 The Senders page groups every server seen in the aggregate reports into senders: the services and networks that send
 mail as your domains. Approving the ones you use is what lets RuaLens tell your own mail from spoofing.
 
-![The Senders page: 16 senders from 27 IP addresses, 8 needing review, 7 approved and 2,664 failing messages from unapproved senders; the tabs All, Needs review, Passing and Approved, and the list with SendGrid, Mailchimp, Google Workspace, Amazon SES and others, each with its kind, status, messages, DMARC pass, DKIM and SPF rates.](../../../assets/guide/senders.png)
+![The Senders page: 16 senders from 27 IP addresses, 8 needing review, 7 approved and 3,099 failing messages from unapproved senders; the tabs All, Needs review, Passing and Approved, and the list with SendGrid, Mailchimp, Google Workspace, Amazon SES and others, each with its kind, status, messages, DMARC pass, DKIM and SPF rates.](../../../assets/guide/senders.png)
 
 ## How servers are grouped
 
@@ -40,7 +40,7 @@ rest is spoofing that your policy should block.
 
 Click a sender for its details:
 
-![The details of Mailgun: Misconfigured and not approved, 2,529 messages with 97.5% DMARC pass, 0% DKIM aligned and 98% SPF aligned; Why it fails explains that Mailgun signs mail for lumen-events.example with its own domain and links a setup guide; then its IP addresses and the DKIM and SPF domains with their results; an Approve sender button at the bottom.](../../../assets/guide/sender-detail.png)
+![The details of Mailgun: Misconfigured and not approved, 2,610 messages with 97.4% DMARC pass, 0% DKIM aligned and 97% SPF aligned; Why it fails explains that Mailgun signs mail for lumen-events.example with its own domain and links a setup guide; then its IP addresses and the DKIM and SPF domains with their results; an Approve sender button at the bottom.](../../../assets/guide/sender-detail.png)
 
 - **Why it fails** explains the failure in plain words, how many messages it affects, and what to change, with a link
   to the provider's setup guide when RuaLens knows it. A typical case: a service signs your mail with its own DKIM
@@ -56,7 +56,7 @@ Depending on the sender, the approval covers every server of a known provider, e
 domain or a subdomain of it (including servers seen later), or an IP address. **Approved senders**, at the top of
 the page, lists the approvals and adds an IP range by hand with **Approve range**.
 
-![The Approved senders panel listing Google Workspace for all domains, SendGrid, Zendesk and the IP range 192.0.2.25/32 for lumen-outfitters.example, each with the date and a note such as "ERP invoice relay in the Hamburg office".](../../../assets/guide/approved-senders.png)
+![The Approved senders panel listing Google Workspace for all domains, SendGrid, Zendesk, the IP range 192.0.2.25/32 and the servers in alpine-club.example for lumen-outfitters.example, and Mailchimp and Amazon SES for lumenshop.example, each with the date and a note such as "ERP invoice relay in the Hamburg office", and the form to approve an IP range.](../../../assets/guide/approved-senders.png)
 
 Approving changes how RuaLens reads failures: an approved sender that fails is **Misconfigured**, something to fix
 before tightening the policy, and the [policy rollout](/guide/domains/#policy-rollout) measures the pass rate of the

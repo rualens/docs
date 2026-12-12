@@ -9,7 +9,7 @@ A source is a mailbox that receives your DMARC and TLS reports: the address in t
 in your TLS-RPT record. RuaLens checks it periodically, imports the reports it finds and handles the messages as you
 choose. It only reads the mailbox: it never sends mail from it.
 
-![The Sources page with Import files and Add source buttons, and one IMAP source, DMARC mailbox on imap.lumen-outfitters.example, Healthy: it reads the Inbox and moves messages to Inbox / DMARC / Processed, marks them as read, was checked 3 hours ago, is checked every 24 hours, has imported 2,308 reports for three domains, with Check now and Edit buttons.](../../../assets/guide/sources.png)
+![The Sources page with Import files and Add source buttons, and one IMAP source, DMARC mailbox on imap.lumen-outfitters.example, Healthy: it reads the Inbox and moves messages to Inbox / DMARC / Processed, marks them as read, was checked 2 hours ago, is checked every 24 hours, has imported 2,307 reports for four domains, with Check now and Edit buttons.](../../../assets/guide/sources.png)
 
 Each source shows its state, the folder it reads and what happens to the messages, the last and next check, how many
 reports it imported and the domains whose reports arrive there. **Check now** checks it right away. A source that

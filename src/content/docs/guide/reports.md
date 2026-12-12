@@ -13,12 +13,12 @@ period menus at the top right. See [DMARC in five minutes](/getting-started/dmar
 Daily summaries that receivers send to the `rua` address of your DMARC record: for each sending server, how many
 messages it sent as your domain and how they fared.
 
-![The Aggregate reports page with Export CSV and Import buttons, a filter box, the tabs All 429 and With failures 390, and a table of reports with period, domain, reporter, messages, failed messages and DMARC pass rate.](../../../assets/guide/aggregate.png)
+![The Aggregate reports page with Export CSV and Import buttons, a filter box, the tabs All 430 and With failures 391, and a table of reports with period, domain, reporter, messages, failed messages and DMARC pass rate.](../../../assets/guide/aggregate.png)
 
 The list sorts by any column. **With failures** keeps the reports that have failing messages, and the filter box
 searches by reporter. Open a report for its details:
 
-![An aggregate report from Yahoo for lumenshop.example on Dec 5, 2026: 141 messages, 50.4% DMARC pass, 36 quarantined; the reporter, the published policy p=quarantine with pct=50, and the records with each source IP, its reverse DNS and network, approval status, messages, disposition, DKIM and SPF results and the identifiers.](../../../assets/guide/aggregate-detail.png)
+![An aggregate report from Yahoo for lumenshop.example on Dec 11, 2026: 266 messages, 57.9% DMARC pass, 57 quarantined; the reporter, the published policy p=quarantine with pct=50, and the records with each source IP, its reverse DNS and network, approval status, messages, disposition, DKIM and SPF results and the identifiers.](../../../assets/guide/aggregate-detail.png)
 
 - **Reporter** and **Published policy**: who sent the report and the DMARC policy it saw for your domain.
 - **Records**: one row per sending source, with its IP address, reverse DNS, country and network, whether an
@@ -58,7 +58,7 @@ Failure reports describe real messages, sometimes with personal data. Owners can
 TLS reports (TLS-RPT) tell whether the servers delivering mail to your MX hosts could use TLS. Receivers send them to
 the address in the `_smtp._tls` record of your domain.
 
-![The TLS reports page: 51.7K sessions in 58 reports, 98.4% TLS success with 848 failed sessions, no MTA-STS policy applied, the TLS success rate per day, failures by result (STARTTLS not supported) and by MX host, and the list of reports.](../../../assets/guide/tls.png)
+![The TLS reports page: 51.9K sessions in 58 reports, 98.3% TLS success with 867 failed sessions, no MTA-STS policy applied, the TLS success rate per day, failures by result (STARTTLS not supported) and by MX host, and the list of reports.](../../../assets/guide/tls.png)
 
 The page sums up the sessions of the period, the success rate per day, and the failures by result and by MX host. A
 failure such as **STARTTLS not supported** on one MX host points to a server to fix. The **MTA-STS sessions** figure

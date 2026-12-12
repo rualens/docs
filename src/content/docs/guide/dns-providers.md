@@ -21,12 +21,16 @@ MTA-STS records, and the `_report._dmarc` records that authorize an external rep
 name, such as a site verification, are left as they are. Every change is recorded in the audit log of the
 organization, with the old and the new record.
 
+![The DNS providers page with a Connect provider button and one connection, Demo DNS, an RFC 2136 server marked Connected, with its five zones entered by hand, the domains of the organization they serve, when it was last checked, and the Edit and Check buttons.](../../../assets/guide/dns-providers.png)
+
 ## Connecting a provider
 
 Owners and admins open **DNS providers** under **Setup** in the sidebar and click **Connect provider**. The form asks
 for a name, the provider and its credentials. Before saving, RuaLens connects with them and lists the zones of the
 account; a connection that fails is not saved. The credentials are stored encrypted and never shown again: leave a
 secret field empty when editing a connection to keep it.
+
+![The Connect provider form for Cloudflare: a name and an API token, with a note on creating a token limited to reading the zones and editing their DNS records.](../../../assets/guide/dns-connect.png)
 
 Each connection lists its zones and the domains of the organization they serve. A domain uses the connection with the
 zone closest to it: a connection holding `example.com` serves `example.com` and `mail.example.com`, unless another one

@@ -46,7 +46,7 @@ after the next sign-in.
 opens a palette that jumps to any page or domain and runs common actions: importing reports, adding a domain or a
 source, changing the theme.
 
-![The search palette over the dashboard, listing pages, actions such as Import reports and Add domain, themes and the four domains of the organization.](../../../assets/guide/search.png)
+![The search palette over the dashboard, listing pages, actions such as Import reports and Add domain, themes and the domains of the organization.](../../../assets/guide/search.png)
 
 On the list pages, <kbd>/</kbd> moves to the filter box.
 
@@ -67,4 +67,4 @@ system, changes the language of the interface (English or Italian), and signs yo
 RuaLens the server runs. The language is saved to your
 account, so the emails RuaLens sends you follow it too.
 
-![The menu under the user's name, open with the Theme choices System, Light and Dark, the Language choices Same as browser, English and Italiano, Sign out, and the version, RuaLens 0.8.0.](../../../assets/guide/user-menu.png)
+![The menu under the user's name, open with the Theme choices System, Light and Dark, the Language choices Same as browser, English and Italiano, Sign out, and the version, RuaLens 0.9.0.](../../../assets/guide/user-menu.png)
