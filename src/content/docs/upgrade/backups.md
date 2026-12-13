@@ -119,3 +119,40 @@ from the server instead, for example by counting the reports:
 ```sh
 docker compose exec -T postgres psql -U postgres -d rualens -c "SELECT count(*) FROM aggregate_reports"
 ```
+
+## Rotating the encryption key
+
+:::note[Added in v0.11]
+`rualens rotate-key` is new in RuaLens 0.11. Before, a new `RUALENS_ENCRYPTION_KEY` meant entering every credential
+again.
+:::
+
+`RUALENS_ENCRYPTION_KEY` encrypts the credentials of sources, DNS provider connections and notification channels, and
+the secrets of the Instance page. Replace it when it may have leaked, or when someone who knew it leaves. In the
+`deploy` folder, after a [backup](#back-up):
+
+1. Stop the services that use the key:
+
+   ```sh
+   docker compose stop api worker scheduler
+   ```
+
+2. Generate a new key and check that every stored value opens with the current one, which changes nothing:
+
+   ```sh
+   NEW_KEY=$(openssl rand -base64 32)
+   docker compose run --rm --no-deps api rotate-key --dry-run
+   ```
+
+3. Encrypt every value again with the new key. The command does it in one transaction and prints how many values of
+   each kind it changed; if a value does not open with the current key, it stops and changes nothing.
+
+   ```sh
+   docker compose run --rm --no-deps -e RUALENS_NEW_ENCRYPTION_KEY="$NEW_KEY" api rotate-key
+   ```
+
+4. Set `RUALENS_ENCRYPTION_KEY` to the new key in `.env` (`echo "$NEW_KEY"` shows it), then start the stack again
+   with `docker compose up -d`, and check that the sources still connect.
+
+The new key goes only to the command, through `RUALENS_NEW_ENCRYPTION_KEY`, never as an argument. Keep the old
+`.env` with the backups taken before the rotation: they need the old key.
