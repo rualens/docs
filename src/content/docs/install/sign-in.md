@@ -27,6 +27,20 @@ The login image is built for one Zitadel release, which `compose.yml` pins, and 
 `RUALENS_VERSION`. The emails Zitadel sends, such as email verification and password reset, and the Zitadel console
 use the RuaLens colours and symbol as well: `bootstrap` sets them.
 
+### Lockout and passwords
+
+:::note[Added in v0.11]
+The bundled Zitadel locks an account after 10 wrong passwords or 10 wrong one-time codes, and requires passwords of
+at least 12 characters.
+:::
+
+The sign-in page shows how many attempts were made out of those allowed, and that the account is locked once they are
+used up. A locked account signs in again once an administrator unlocks it in the Zitadel console, at
+`<AUTH_PUBLIC_URL>/ui/console`, or once its password is reset.
+
+`bootstrap` sets these policies once, and only while they still have Zitadel's defaults: policies changed in the
+Zitadel console are kept.
+
 ## Sign-up
 
 Instance administrators choose who can create an account in [Instance → General](/guide/instance/#general), or with
@@ -100,6 +114,10 @@ one.
 | `RUALENS_OIDC_AUDIENCES` | Extra accepted `aud` values, if the access token's audience is not the client id |
 | `RUALENS_OIDC_SCOPES` | Scopes the web app requests, for example to get an access token for RuaLens |
 | `RUALENS_OIDC_TRUST_EMAIL` | `true` if the provider only issues verified emails but does not send `email_verified` |
+
+The web app may connect to any HTTPS origin, so a provider served over HTTPS needs nothing more. For a provider
+served over plain HTTP, for example on a test network, add its URL to `RUALENS_CSP_CONNECT_SRC` of the `ui` service
+in `compose.override.yml`.
 
 The user's email and name are read from the access token and, when the provider accepts that token there, from its
 userinfo endpoint. Invitations are matched on verified emails only.

@@ -10,7 +10,7 @@ sidebar:
 On the server, clone the repository at the release you want to run, and create `.env`:
 
 ```sh
-git clone --branch v0.10.0 https://github.com/rualens/rualens.git
+git clone --branch v0.11.0 https://github.com/rualens/rualens.git
 cd rualens/deploy
 ./setup.sh
 ```
@@ -101,10 +101,14 @@ With `external`, the proxy in front chooses the key exchange (see
 pulls a newer release by surprise:
 
 ```sh
-RUALENS_VERSION=0.10.0
+RUALENS_VERSION=0.11.0
 ```
 
-Images are tagged with the full version (`0.10.0`), the minor version (`0.10`, which follows its patch releases) and
+The images are signed with cosign and carry a build provenance attestation (added in v0.11): the
+[security policy](https://github.com/rualens/rualens/blob/main/SECURITY.md#verifying-the-images) gives the commands
+to verify them before starting them.
+
+Images are tagged with the full version (`0.11.0`), the minor version (`0.11`, which follows its patch releases) and
 `latest`. The Zitadel version is set by `compose.yml` of each release, as the login pages are built for it. See [Upgrading](/upgrade/) before changing it.
 
 ## 5. Start
@@ -147,6 +151,13 @@ Then run `docker compose up -d`. [RuaLens variables](/configuration/variables/) 
 the Instance page can also be set this way: its section of the page then becomes read-only (see
 [Settings in the app or in the environment](/configuration/#settings-in-the-app-or-in-the-environment)).
 
+:::note[Changed in v0.11]
+The RuaLens containers run without capabilities, with `no-new-privileges` and a read-only root file system: they
+write only to their volumes and to tmpfs mounts (`/tmp` for `api`, `worker`, `scheduler` and `bootstrap`; `/data` and
+`/config` for `ui`; `/tmp` and `/app/apps/login/.next/cache` for `zitadel-login`). An override that adds a path a
+container writes to, such as a file mounted for writing, needs a volume or a tmpfs mount for it.
+:::
+
 If `.env` sets `COMPOSE_FILE` (as with [another OIDC provider](/install/sign-in/#using-another-oidc-provider)),
 Compose no longer loads `compose.override.yml` by itself: append it to the list, for example
 `COMPOSE_FILE=compose.yml:compose.external-idp.yml:compose.override.yml`.
@@ -172,7 +183,9 @@ redirecting to HTTPS, while the URLs keep `https://`. Configure the proxy in fro
 
 - forward both host names to `PROXY_HTTP_PORT` of the server running RuaLens, keeping the original `Host` header;
 - set `X-Forwarded-Proto: https` and `X-Forwarded-For`;
-- allow HTTP/1.1 upgrades and long requests: uploading report archives can take a while.
+- allow HTTP/1.1 upgrades and long requests: uploading report archives can take a while;
+- send `Strict-Transport-Security`, for example `max-age=31536000`. On HTTPS sites the `proxy` service sends it
+  itself, but with `PROXY_TLS=external` it only sees plain HTTP (changed in v0.11).
 
 RuaLens trusts the `X-Forwarded-*` headers only from private networks. If the proxy reaches RuaLens from another
 address, list its addresses or CIDR ranges, separated by spaces, in `PROXY_TRUSTED_PROXIES`.
@@ -222,6 +235,7 @@ server {
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
         proxy_read_timeout 300s;
+        add_header Strict-Transport-Security "max-age=31536000" always;
         proxy_send_timeout 300s;
     }
 }
