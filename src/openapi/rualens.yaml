@@ -1,4 +1,4 @@
-# Synced from rualens/rualens v0.10.0 by scripts/sync-openapi.mjs: do not edit.
+# Synced from rualens/rualens v0.11.0 by scripts/sync-openapi.mjs: do not edit.
 # SPDX-License-Identifier: MIT-0
 #
 # This specification is licensed under MIT-0 (see LICENSE-OPENAPI), unlike the
@@ -7,7 +7,7 @@ openapi: 3.1.0
 info:
   title: RuaLens API
   # Replaced with the version of the server that serves the document.
-  version: '0.10.0'
+  version: '0.11.0'
   summary: HTTP API of RuaLens, a self-hosted DMARC report analyzer.
   description: |
     The API the RuaLens web UI uses, open to scripts and integrations.
@@ -416,6 +416,29 @@ paths:
   /api/v1/instance/admins/{userID}:
     parameters:
       - $ref: '#/components/parameters/UserID'
+    patch:
+      operationId: updateInstanceAdmin
+      tags: [ Instance administration ]
+      summary: Choose whether an administrator receives security emails
+      description: |
+        Sets whether the administrator receives an email about each security
+        release newer than the running version. Answers `409 locked` when
+        `RUALENS_SECURITY_NOTIFY_EMAILS` decides the recipients.
+      x-rualens-instance-admin: true
+      security:
+        - oidc: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SecurityEmailsInput' }
+      responses:
+        '204': { $ref: '#/components/responses/NoContent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
     delete:
       operationId: removeInstanceAdmin
       tags: [ Instance administration ]
@@ -428,6 +451,32 @@ paths:
         - oidc: []
       responses:
         '204': { $ref: '#/components/responses/NoContent' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/v1/instance/admin-email:
+    patch:
+      operationId: updateAdminEmail
+      tags: [ Instance administration ]
+      summary: Choose whether the RUALENS_ADMIN_EMAIL administrator receives security emails
+      description: |
+        The administrator of `RUALENS_ADMIN_EMAIL` receives the security
+        emails until they are turned off here. Answers `404` when the
+        variable is unset and `409 locked` when
+        `RUALENS_SECURITY_NOTIFY_EMAILS` decides the recipients.
+      x-rualens-instance-admin: true
+      security:
+        - oidc: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SecurityEmailsInput' }
+      responses:
+        '204': { $ref: '#/components/responses/NoContent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -563,6 +612,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/v1/instance/update:
     get:
@@ -570,8 +620,11 @@ paths:
       tags: [ Instance administration ]
       summary: Check for a new release
       description: |
-        Whether a newer stable release exists. The scheduler asks GitHub for
-        the latest release once a day, sending nothing about the instance;
+        The stable releases newer than the running one, with their security
+        fixes, and the highest severity among them. Every hour the scheduler
+        reads the releases the RuaLens website publishes
+        (https://www.rualens.app/releases/v1.json), sending nothing about
+        the instance; the comparison happens in the instance.
         `RUALENS_UPDATE_CHECK=false` turns this off, and then `check` is false
         and `latest` null.
       x-rualens-instance-admin: true
@@ -1421,6 +1474,7 @@ paths:
               schema: { $ref: '#/components/schemas/DNSCheck' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/v1/orgs/{orgID}/domains/{domainID}/dns/history:
     parameters:
@@ -1521,6 +1575,14 @@ paths:
                 name: { type: string, description: The fix_name of the finding. }
                 old: { type: string, description: The fix_old of the finding; empty or absent to add a record. }
                 new: { type: string, description: The fix of the finding. }
+                rua:
+                  type: string
+                  description: |
+                    The report address the DMARC fixes add (`dmarc_missing`,
+                    `dmarc_rua_missing`, `report_destination_suggested`),
+                    when the user chose another one than the address of the
+                    organization's first source; empty for none. The check
+                    that must still suggest the fix uses it.
       responses:
         '200':
           description: The change made, and where.
@@ -1546,6 +1608,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/v1/orgs/{orgID}/domains/{domainID}/spf:
     parameters:
@@ -1568,6 +1631,7 @@ paths:
               schema: { $ref: '#/components/schemas/SPFAnalysis' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/v1/orgs/{orgID}/domains/{domainID}/onboarding:
     parameters:
@@ -1677,6 +1741,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/v1/orgs/{orgID}/domains/{domainID}/dkim-selectors:
     parameters:
@@ -1803,6 +1868,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/v1/orgs/{orgID}/dns-connections/{connectionID}:
     parameters:
@@ -1832,6 +1898,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
     delete:
       operationId: deleteDNSConnection
       tags: [ DNS providers ]
@@ -1870,6 +1937,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/v1/orgs/{orgID}/senders:
     parameters:
@@ -2152,6 +2220,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/v1/orgs/{orgID}/sources/{sourceID}/sync:
     parameters:
@@ -2172,6 +2241,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/v1/orgs/{orgID}/notification-channels:
     parameters:
@@ -2282,6 +2352,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
       description: |
         **Minimum role:** `admin`.
 
@@ -2443,6 +2514,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '413': { $ref: '#/components/responses/TooLarge' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
 
   /api/v1/orgs/{orgID}/reports:
     parameters:
@@ -2953,6 +3025,18 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+    TooManyRequests:
+      description: |
+        Too many requests to this group of endpoints by the caller or the
+        organization in the last minute (`rate_limited`). The limits are
+        far above what using the app needs.
+      headers:
+        Retry-After:
+          description: The seconds after which the request may be made again.
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     Conflict:
       description: The change conflicts with the current state (`conflict`).
       content:
@@ -2987,7 +3071,22 @@ components:
               examples: [ not_found ]
             message:
               type: string
+              description: What went wrong, in English.
               examples: [ not found ]
+            key:
+              type: string
+              description: |
+                Names the message, for clients that show it in another
+                language, such as `name_length`; absent when the message is
+                for a developer or carries a third party's text. Keys are
+                stable; new ones may be added.
+              examples: [ not_found ]
+            params:
+              type: object
+              description: |
+                The values the message names, such as `{"max": 100}`, for the
+                placeholders of the translated text.
+              additionalProperties: true
 
     Role:
       type: string
@@ -3132,14 +3231,34 @@ components:
 
     InstanceAdmins:
       type: object
-      required: [ admin_email, admins ]
+      required: [ admin_email, admin_email_security_emails, admins, security_emails_locked, security_emails_env ]
       properties:
         admin_email:
           type: string
           description: The email of `RUALENS_ADMIN_EMAIL`, always an administrator; empty when unset.
+        admin_email_security_emails:
+          type: boolean
+          description: Whether the `admin_email` administrator receives the security emails.
         admins:
           type: array
           items: { $ref: '#/components/schemas/InstanceAdmin' }
+        security_emails_locked:
+          type: boolean
+          description: |
+            `security_emails_env` is set and decides who receives the
+            security emails; they cannot be chosen here.
+        security_emails_env:
+          type: string
+          description: The variable that decides the recipients, `RUALENS_SECURITY_NOTIFY_EMAILS`.
+
+    SecurityEmailsInput:
+      type: object
+      required: [ security_emails ]
+      additionalProperties: false
+      properties:
+        security_emails:
+          type: boolean
+          description: Whether the administrator receives an email about each security release.
 
     InstanceSettings:
       type: object
@@ -3246,7 +3365,7 @@ components:
 
     InstanceUpdate:
       type: object
-      required: [ current, check, latest, available ]
+      required: [ current, check, latest, available, severity, releases ]
       properties:
         current: { type: string, description: 'The running version, such as `v0.8.0`, or `dev`.' }
         check: { type: boolean, description: The instance checks for new releases. }
@@ -3261,6 +3380,42 @@ components:
             - { type: 'null' }
           description: The latest release found; null before the first check or when checks are off.
         available: { type: boolean, description: The latest release is newer than the running version. }
+        severity:
+          oneOf:
+            - $ref: '#/components/schemas/UpdateSeverity'
+            - { type: 'null' }
+          description: The highest severity of the security fixes of the newer releases; null when they have none.
+        releases:
+          type: array
+          description: The stable releases newer than the running one, newest first.
+          items: { $ref: '#/components/schemas/AvailableRelease' }
+
+    UpdateSeverity:
+      type: string
+      enum: [ critical, high, medium, low, unspecified ]
+      description: The severity of a security fix, from its advisory; `unspecified` when it was published without one.
+
+    AvailableRelease:
+      type: object
+      required: [ version, date, url, severity, security ]
+      properties:
+        version: { type: string, description: 'Such as `v0.11.0`.' }
+        date: { type: string, description: 'The release date, `YYYY-MM-DD`, or empty.' }
+        url: { type: string, description: Its release notes on the RuaLens website, or empty. }
+        severity:
+          oneOf:
+            - $ref: '#/components/schemas/UpdateSeverity'
+            - { type: 'null' }
+          description: The highest severity of its security fixes; null without any.
+        security:
+          type: array
+          items:
+            type: object
+            required: [ severity, text ]
+            properties:
+              severity: { $ref: '#/components/schemas/UpdateSeverity' }
+              text: { type: string, description: The fix, as plain text. }
+              url: { type: string, description: The advisory, when there is one. }
 
     InstanceSettingsUpdate:
       type: object
@@ -3277,13 +3432,14 @@ components:
 
     InstanceAdmin:
       type: object
-      required: [ user_id, email, name, added_by, created_at ]
+      required: [ user_id, email, name, added_by, created_at, security_emails ]
       properties:
         user_id: { type: string, format: uuid }
         email: { type: string }
         name: { type: string }
         added_by: { type: string, description: The email of who added them; empty when unknown. }
         created_at: { $ref: '#/components/schemas/DateTime' }
+        security_emails: { type: boolean, description: Whether they receive an email about each security release. }
 
     Org:
       allOf:
@@ -3660,7 +3816,15 @@ components:
           items: { type: string, enum: [ reports, rua, manual ] }
         warning:
           type: string
-          description: Set for a domain linked by hand whose reports did not arrive from the source recently.
+          description: Set for a domain linked by hand whose reports did not arrive from the source recently, in English.
+        warning_code:
+          type: string
+          enum: [ no_recent_reports ]
+          description: Names the warning, for clients that show it in another language.
+        warning_params:
+          type: object
+          description: 'The values of the warning: `domain` and `days`.'
+          additionalProperties: true
 
     DNSFinding:
       type: object
@@ -3668,7 +3832,13 @@ components:
       properties:
         severity: { type: string, enum: [ error, warning, info ] }
         code: { type: string, description: Identifies the text, with params to fill it, for translations. }
-        params: { $ref: '#/components/schemas/StringMap' }
+        params:
+          $ref: '#/components/schemas/StringMap'
+          description: |
+            Fill the text of the code. `dmarc_missing` and
+            `dmarc_rua_missing` also carry `org_domain`, the domain's
+            organizational domain: a report address outside it needs the
+            authorization record of RFC 7489 §7.1.
         message: { type: string }
         term: { type: string, description: The include or redirect of the SPF record the finding comes from. }
         fix: { type: string, description: The corrected record, when the fix is mechanical. }
@@ -4360,7 +4530,7 @@ components:
 
     AlertType:
       type: string
-      enum: [ new_failing_sender, pass_rate_drop, missing_reports, source_failure, dns_change, rollout_ready, tls_failures, first_report_missing, dkim_rotation ]
+      enum: [ new_failing_sender, pass_rate_drop, missing_reports, source_failure, dns_change, rollout_ready, tls_failures, first_report_missing, dkim_rotation, token_expiry ]
 
     AlertState:
       type: string
@@ -4382,6 +4552,7 @@ components:
             `tls_failures` failure_percent and min_sessions; `dkim_rotation`
             months (a key may stay unchanged, 1 to 60, also used by the DNS
             checks) and gone_days (without the selector in reports, 7 to 60);
+            `token_expiry` days (before an API token expires, 1 to 60);
             none for `rollout_ready`.
         channel_ids:
           type: array
