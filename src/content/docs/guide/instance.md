@@ -16,7 +16,8 @@ they belong to, with their role there.
 
 The user whose verified email is `RUALENS_ADMIN_EMAIL` is always an instance administrator, marked as set by that
 variable: see [RuaLens variables](/configuration/variables/#server). They add others by email, among the users who
-have signed in to RuaLens at least once, and remove them. Every administrator can do the same.
+have signed in to RuaLens at least once, and remove them. Every administrator can do the same. The **Security update
+emails** switch under each administrator chooses who receives the [security update emails](#security-update-emails).
 
 ![The Administrators tab of the Instance page, with Add administrator, owner@demo.rualens.app marked You and always an administrator, set with RUALENS_ADMIN_EMAIL, and Adrian Kowalski, added by the owner, with a Remove button.](../../../assets/guide/instance-admins.png)
 
@@ -106,12 +107,43 @@ a mark, red for problems and amber for warnings.
 
 ## Updates
 
-Once a day the scheduler asks GitHub for the latest release of RuaLens. Nothing about the instance is sent. When a
-newer stable release exists, instance administrators see a notice at the top of every page, with a link to its
-release notes, until they dismiss it; **Status** keeps showing it. The user menu shows the version that runs.
+:::note[Changed in v0.11]
+Before RuaLens 0.11, the check asked GitHub once a day for the latest release only, and did not tell security
+releases apart.
+:::
+
+Every hour the scheduler reads the releases of RuaLens from `https://www.rualens.app/releases/v1.json`. The request
+carries no version and nothing that identifies the instance: the instance compares the releases with the version it
+runs. A file that has not changed since the last check is not downloaded again.
+
+When newer stable releases exist, instance administrators see a notice at the top of every page, with a link to the
+release notes. A chip with an icon tells how urgent the update is, from the most severe security fix among the
+releases the instance is missing:
+
+| Chip | Meaning |
+| --- | --- |
+| **Critical**, **High**, **Medium**, **Low** | A missing release fixes a security problem of that severity: update as soon as possible. The severity comes from the advisory of the fix, as explained in the [security policy](https://github.com/rualens/rualens/blob/main/SECURITY.md#severity). |
+| **Security** | A missing release has security fixes without a severity, such as updated dependencies. |
+| **Update** | The missing releases have no security fixes. |
+
+The notice can be dismissed; for a security update it comes back a day later. **Status** keeps listing the missing
+releases with their security fixes. The user menu shows the version that runs.
 
 Set `RUALENS_UPDATE_CHECK=false` to turn the check off, for example on a server without internet access. To
 upgrade, see [Upgrading](/upgrade/).
+
+### Security update emails
+
+:::note[Added in v0.11]
+Security update emails are new in RuaLens 0.11.
+:::
+
+Instance administrators can also receive an email about each security release newer than the running version, with
+its severity, its security fixes and links to the release notes and the upgrade guide, in their language. Each
+release is emailed once. In the [Administrators](#administrators) tab, a switch under each administrator chooses who
+receives them; the `RUALENS_ADMIN_EMAIL` administrator does by default. `RUALENS_SECURITY_NOTIFY_EMAILS` sets the
+recipients from the environment instead, and the switches are then read-only. The emails need an
+[email server](#email).
 
 ## Audit log
 
