@@ -40,7 +40,8 @@ from a group mapping is changed in the mapping.
   sets up the groups claim (see [Roles from groups](/install/sign-in/#roles-from-groups)).
 - **API tokens** let scripts and other tools call the API of the organization, with the admin or viewer role and an
   optional expiry date. The token is shown once, when it is created. **How to use them** shows how to send it.
-  Revoking a token stops it right away. See [API tokens](/api/tokens/).
+  Tokens that expire within 14 days are marked (added in v0.11). Revoking a token stops it right away. See
+  [API tokens](/api/tokens/).
 
 ## Notifications
 
@@ -70,7 +71,8 @@ Email and chat channels have a language for their messages. **Send test** sends 
 
 ![The Alert rules tab listing the nine rules, from DKIM key rotation and DNS record change to TLS failures, each with its description, thresholds such as Days without reports: 3, the channels it notifies and an Edit button.](../../../assets/guide/settings-alerts.png)
 
-Which alerts are raised, their thresholds and the channels each one notifies. **Edit** turns a rule on or off and
+Which alerts are raised, their thresholds and the channels each one notifies, in two sections: the rules about DMARC
+data, then those about the system (changed in v0.11). **Edit** turns a rule on or off and
 changes its thresholds and channels. The [Alerts](/guide/alerts/#alert-rules) page describes every rule.
 
 ## Data & privacy

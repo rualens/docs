@@ -61,6 +61,7 @@ The `alert` object of an alert event:
 | `dns_change` | `<domain ID>:<record type>:<change ID>` | `domain_id`, `domain`, `record_type` (such as `dmarc` or `spf`), `name` (for records with several names per domain, such as DKIM selectors), `previous` and `current` (lists of records, empty when none is published), `changed_at`. |
 | `dkim_rotation` | `<domain ID>:<selector>:<reason>` | `domain_id`, `domain`, `selector`, `reason`: `key_old` or `selector_gone`. For `key_old`: `key_since`, when the current key was first seen published, `key_changed` (`false` when the key has not changed since RuaLens started checking the selector, so it is older than `key_since`) and `months`, the threshold. For `selector_gone`: `last_seen`, when reports last showed the selector. |
 | `tls_failures` | A domain ID | `domain_id`, `domain`, `day`, `sessions`, `failed`, `failure_rate` (percent), `results`: the failed sessions by result type, such as `certificate-expired` or `starttls-not-supported`, largest first. |
+| `token_expiry` | An API token ID | `token_id`, `name`, `prefix`, `expires_at`. Added in v0.11. |
 | `rollout_ready` | `<domain ID>:<next step>` | `domain_id`, `domain`, `step` (the index of the current step), `next` (`policy` and `pct`), `record`: the DMARC record to publish, with `type`, `name` and `value`. |
 
 ## Headers

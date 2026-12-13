@@ -41,5 +41,7 @@ A request with an unknown, revoked or expired token answers `401`.
 ## Managing tokens
 
 The settings list every token with its prefix, role, creator, expiry and last use, as does
-`GET /api/v1/orgs/{orgID}/api-tokens`. Revoking a token stops it right away. The changes made with a token appear in the
+`GET /api/v1/orgs/{orgID}/api-tokens`, and mark the tokens that expire within 14 days. The
+[API token expiry](/guide/alerts/#alert-rules) alert rule warns the organization's channels a week before a token
+expires (added in v0.11). Revoking a token stops it right away. The changes made with a token appear in the
 [audit log](/guide/settings/#audit-log) with the token as their author.
