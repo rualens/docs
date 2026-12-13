@@ -11,6 +11,7 @@ or straight to the latest one: the database migrations of every release in betwe
 
 A minor release with a breaking change or a step to do by hand has its own page, to read before upgrading past it:
 
+- [Upgrading to v0.11](/upgrade/versions/v0-11/)
 - [Upgrading to v0.8](/upgrade/versions/v0-8/)
 - [Upgrading to v0.7](/upgrade/versions/v0-7/)
 
@@ -33,7 +34,7 @@ In the `deploy` folder, check out the new release:
 ```sh
 git status
 git fetch --tags
-git checkout v0.10.0
+git checkout v0.11.0
 ```
 
 `git status` must not list modified files. Keep your own settings in `.env` and in files of your own such as
@@ -42,13 +43,13 @@ git checkout v0.10.0
 Compare `.env.example` of the new release with your `.env`, and add any new setting:
 
 ```sh
-git diff v0.9.0 v0.10.0 -- .env.example compose.yml
+git diff v0.10.0 v0.11.0 -- .env.example compose.yml
 ```
 
 Set the new version in `.env`:
 
 ```sh
-RUALENS_VERSION=0.10.0
+RUALENS_VERSION=0.11.0
 ```
 
 Then pull the images and restart the stack:
@@ -72,9 +73,9 @@ docker compose logs api | grep migration
 ```
 
 ```txt
-api-1  | {"level":"INFO","msg":"applied migration","version":35,"file":"00035_dkim_selector_usage.sql",…}
-api-1  | {"level":"INFO","msg":"applied migration","version":36,"file":"00036_chat_channels.sql",…}
-api-1  | {"level":"INFO","msg":"rualens started","command":"api","version":"0.10.0"}
+api-1  | {"level":"INFO","msg":"applied migration","version":37,"file":"00037_update_feed.sql",…}
+api-1  | {"level":"INFO","msg":"applied migration","version":38,"file":"00038_security_emails.sql",…}
+api-1  | {"level":"INFO","msg":"rualens started","command":"api","version":"0.11.0"}
 ```
 
 If a migration fails, the service stops with the error in its log and the database keeps the migrations that were
