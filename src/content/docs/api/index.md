@@ -54,10 +54,12 @@ revealed.
 Errors answer with an HTTP status and a JSON body:
 
 ```json
-{ "error": { "code": "not_found", "message": "not found" } }
+{ "error": { "code": "not_found", "message": "not found", "key": "not_found" } }
 ```
 
-The `code` is stable, for programs to test; the `message` is English text for people and can change.
+The `code` is stable, for programs to test; the `message` is English text for people and can change. Most errors
+also carry `key`, which names the message, and `params`, the values it contains, so that a client can show it in
+another language; errors that carry a third party's text, such as an IMAP server's, have neither (added in v0.11).
 
 | Status | Codes | When |
 | --- | --- | --- |
@@ -68,9 +70,27 @@ The `code` is stable, for programs to test; the `message` is English text for pe
 | 409 | `conflict` | The change conflicts with the current state, such as a domain that already exists. |
 | 410 | `gone` | Data retention deleted the original file of a report. |
 | 413 | `too_large` | The body is too large. |
-| 429 | `rate_limited` | Too many requests of this kind, such as resending an invitation. |
+| 429 | `rate_limited` | Too many requests of this kind, such as resending an invitation. `Retry-After` gives the seconds to wait. |
 | 503 | `unavailable` | The server cannot answer for now, for example while its database is unreachable. |
 | 500 | `internal` | An unexpected failure. The server log has the details. |
+
+## Rate limits
+
+:::note[Added in v0.11]
+Rate limits are new in RuaLens 0.11.
+:::
+
+The endpoints that make the server connect elsewhere or do heavy work are limited per user or token and per
+organization, over a minute, across every API replica:
+
+| Endpoints | Per user or token | Per organization |
+| --- | --- | --- |
+| Tests of sources, notification channels, DNS provider connections and the email server, and saving a DNS provider connection | 10 | 30 |
+| Syncing a source | 10 | 30 |
+| Checking the DNS records of a domain, and applying a suggested fix | 60 | 120 |
+| Uploading reports | 30 | 60 |
+
+Beyond them the server answers `429 rate_limited` with a `Retry-After` header. Other endpoints are not limited.
 
 ## Dates and filters
 
