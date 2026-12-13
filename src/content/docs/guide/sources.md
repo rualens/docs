@@ -26,6 +26,12 @@ fails, for example because its password changed, shows the error and raises a
 | **Gmail** | Sign in with Google and pick the label to read. |
 | **Microsoft 365** | Sign in with Microsoft. Shared mailboxes work too. |
 
+:::note[Changed in v0.11]
+IMAP sources refuse mail servers on private, loopback and link-local addresses. For a mail server on the local
+network, the administrator sets [`RUALENS_IMAP_ALLOW_PRIVATE`](/configuration/variables/#imap-sources) to `true`.
+Messages larger than 64 MiB are skipped without being downloaded.
+:::
+
 Gmail and Microsoft 365 appear once the administrator has registered the OAuth apps (see
 [Mailbox connectors](/install/mailbox-connectors/)). The passwords and tokens are stored encrypted.
 

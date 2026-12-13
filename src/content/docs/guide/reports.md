@@ -76,6 +76,9 @@ The dialog takes DMARC XML, TLS report JSON, `.gz` and `.zip` archives and whole
 a time. It lists the result of each file: **Imported**, **Already present** for a report RuaLens already has, or
 **Invalid**. Domains are added when their first report arrives.
 
+A file or an email may expand to 128 MiB and 1,000 entries or attachments across its nesting levels, such as a
+`.zip` inside an email; beyond that it is refused as **Invalid** (changed in v0.11).
+
 ## Exporting to CSV
 
 **Export CSV**, on the Aggregate and Failure reports pages and on the Senders page, downloads what the page shows,
