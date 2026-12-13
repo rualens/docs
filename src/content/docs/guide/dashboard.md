@@ -33,10 +33,6 @@ red.
 **Message volume** shows the messages per day, passed and failed, with the change in failures. **Pass rates** shows
 the DMARC, DKIM or SPF pass rate per day, compared with the previous period as a dashed line.
 
-:::note[Added in v0.10]
-The markers of DNS changes and policy steps are new on the dashboard in RuaLens 0.10.
-:::
-
 Both charts mark the DNS changes of the period with a dashed vertical line, and the steps of the DMARC policy, such as
 `p=none` to `p=quarantine` or a new `pct`, with a solid line in the brand colour, whether the step was applied through
 RuaLens or by hand. Hovering a day lists its changes, such as "DMARC policy of lumenshop.example: p=none →

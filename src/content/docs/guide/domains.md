@@ -75,10 +75,6 @@ record. When none has come some days after the domain was added, the card says s
 
 ![The overview of lumenshop.example: the five DNS cards (DMARC OK, SPF 2/10, DKIM 2 keys, MTA-STS and BIMI not set up), the tabs, and the policy rollout at step 3 of 5, Quarantine 50% since Nov 21, 2026, not ready yet: one blocker, 784 failing messages from senders that look legitimate but are not approved, and the record to publish for quarantine 100% with Apply and Copy buttons.](../../../assets/guide/domain-overview.png)
 
-:::note[Changed in v0.10]
-The pass rates chart marks the steps of the DMARC policy since RuaLens 0.10.
-:::
-
 The overview shows the [policy rollout](#policy-rollout), the domain's figures and pass rates over the period, where
 dashed vertical lines mark DNS changes and solid lines in the brand colour the steps of the DMARC policy (see
 [Charts](/guide/dashboard/#charts)), and the **findings**: every problem or note the DNS checks found, marked
@@ -108,10 +104,6 @@ The records as published, looked up live, each with a **Copy** button and its fi
 
 #### Parked domains
 
-:::note[Added in v0.10]
-The checks of parked domains and subdomain policies are new in RuaLens 0.10.
-:::
-
 A domain with no MX host (or a null MX) and no mail passing DMARC in the last 30 days looks parked: it sends and
 receives no mail. Attackers favour such domains, since nothing legitimate breaks when their mail is rejected. RuaLens
 then suggests the records that lock the domain down, each as a finding with the record to publish:
@@ -127,10 +119,6 @@ the DNS by hand. A domain that starts sending mail again stops being treated as 
 ![The findings of lumen.example, which already publishes v=spf1 -all and p=reject: under MX, a note that the domain has no MX record and no mail passing DMARC in the last 30 days, suggesting a null MX, with the suggested record MX lumen.example 0 . and a Copy button.](../../../assets/guide/domain-parked.png)
 
 #### DKIM key rotation
-
-:::note[Added in v0.10]
-DKIM key rotation tracking is new in RuaLens 0.10.
-:::
 
 Under each selector, the DKIM section shows since when its key is unchanged and the range of days reports showed the
 selector. The date comes from the reports and from the periodic DNS checks; for a key older than the first check,

@@ -55,7 +55,6 @@ The channels that receive the [alerts](/guide/alerts/#notifications):
 - **Slack**, **Microsoft Teams** and **Discord**: the incoming webhook URL of a channel, which receives a message for
   each alert, opened and resolved, with a button to open it in RuaLens. Anyone with the URL can post to the channel,
   so RuaLens stores it encrypted and never shows it again; editing the channel keeps it unless a new one is entered.
-  Added in v0.10.
 
 | Service | Where to create the URL | Accepted URLs |
 | --- | --- | --- |
