@@ -69,7 +69,7 @@ Email and chat channels have a language for their messages. **Send test** sends 
 
 ## Alert rules
 
-![The Alert rules tab listing the nine rules, from DKIM key rotation and DNS record change to TLS failures, each with its description, thresholds such as Days without reports: 3, the channels it notifies and an Edit button.](../../../assets/guide/settings-alerts.png)
+![The Alert rules tab in two sections: DMARC data, with eight rules from DKIM key rotation to TLS failures, and System, with Source failure and API token expiry (Days before the expiry: 7); each rule has its switch, description, thresholds such as Days without reports: 3, the channels it notifies and an Edit button.](../../../assets/guide/settings-alerts.png)
 
 Which alerts are raised, their thresholds and the channels each one notifies, in two sections: the rules about DMARC
 data, then those about the system (changed in v0.11). **Edit** turns a rule on or off and

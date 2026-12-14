@@ -19,7 +19,7 @@ variable: see [RuaLens variables](/configuration/variables/#server). They add ot
 have signed in to RuaLens at least once, and remove them. Every administrator can do the same. The **Security update
 emails** switch under each administrator chooses who receives the [security update emails](#security-update-emails).
 
-![The Administrators tab of the Instance page, with Add administrator, owner@demo.rualens.app marked You and always an administrator, set with RUALENS_ADMIN_EMAIL, and Adrian Kowalski, added by the owner, with a Remove button.](../../../assets/guide/instance-admins.png)
+![The Administrators tab of the Instance page, with Add administrator, owner@demo.rualens.app marked You and always an administrator, set with RUALENS_ADMIN_EMAIL, with Security update emails turned on, and Adrian Kowalski, added by the owner, with Security update emails turned off and a Remove button.](../../../assets/guide/instance-admins.png)
 
 ## General
 
@@ -100,7 +100,7 @@ Whether the server works, in four parts:
 - **Mailbox sources**: the sources of every organization, with their state, last success and last error. Failing
   sources come first.
 
-![The Status tab: the API, worker and scheduler running, with their processes, version 0.9.0 and when each was last seen, the default and low task queues with nothing pending or failed, and the versions of the app, the interface and the database schema, with migrations applied; update checks are off.](../../../assets/guide/instance-status.png)
+![The Status tab: the API, worker and scheduler running, with their processes, version 0.11.0 and when each was last seen, the default and low task queues with nothing pending or failed, and the versions of the app, the interface and the database schema, with migrations applied; update checks are off.](../../../assets/guide/instance-status.png)
 
 When a process is down, a source is failing or an update is available, the **Instance** item of the sidebar carries
 a mark, red for problems and amber for warnings.
