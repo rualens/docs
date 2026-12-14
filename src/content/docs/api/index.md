@@ -59,7 +59,8 @@ Errors answer with an HTTP status and a JSON body:
 
 The `code` is stable, for programs to test; the `message` is English text for people and can change. Most errors
 also carry `key`, which names the message, and `params`, the values it contains, so that a client can show it in
-another language; errors that carry a third party's text, such as an IMAP server's, have neither (added in v0.11).
+another language; errors that carry a third party's text, such as an IMAP server's, have neither (added in v0.11). In the same way, the
+links between a source and its domains carry `warning_code` and `warning_params` next to the English `warning`.
 
 | Status | Codes | When |
 | --- | --- | --- |
