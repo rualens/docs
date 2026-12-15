@@ -104,12 +104,47 @@ pulls a newer release by surprise:
 RUALENS_VERSION=0.11.0
 ```
 
-The images are signed with cosign and carry a build provenance attestation (added in v0.11): the
-[security policy](https://github.com/rualens/rualens/blob/main/SECURITY.md#verifying-the-images) gives the commands
-to verify them before starting them.
-
 Images are tagged with the full version (`0.11.0`), the minor version (`0.11`, which follows its patch releases) and
 `latest`. The Zitadel version is set by `compose.yml` of each release, as the login pages are built for it. See [Upgrading](/upgrade/) before changing it.
+
+### Verify the images
+
+:::note[Added in v0.11]
+The images of RuaLens 0.11.0 and later are signed with [cosign](https://docs.sigstore.dev/cosign/) and carry a build
+provenance attestation.
+:::
+
+This step is optional. It checks that the images were built by the release workflow of the RuaLens repository, from
+the tag of the release, and not altered since. It needs cosign 3 or later, which finds the signatures that cosign 2
+does not. With `RUALENS_VERSION=0.11.0`:
+
+```sh
+for image in rualens-core rualens-ui rualens-login; do
+  cosign verify "ghcr.io/rualens/$image:0.11.0" \
+    --certificate-identity "https://github.com/rualens/rualens/.github/workflows/release.yml@refs/tags/v0.11.0" \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null \
+    && echo "$image: verified"
+done
+```
+
+Each image should print `verified`; for any other image, cosign answers `no signatures found` or that the identity
+does not match. Without cosign installed, run it from its image instead: replace `cosign` with
+`docker run --rm ghcr.io/sigstore/cosign/cosign:v3.0.2`.
+
+The provenance names the workflow, the tag and the commit each architecture was built from:
+
+```sh
+docker buildx imagetools inspect ghcr.io/rualens/rualens-core:0.11.0 --format '{{ json .Provenance }}' \
+  | jq -r 'to_entries[] | .key + " " + .value.SLSA.buildDefinition.internalParameters.github_workflow_ref
+      + " " + .value.SLSA.buildDefinition.internalParameters.github_workflow_sha'
+```
+
+```txt
+linux/amd64 rualens/rualens/.github/workflows/release.yml@refs/tags/v0.11.0 78df1ba119ecd50968ec3da6205d660e881d0e3a
+linux/arm64 rualens/rualens/.github/workflows/release.yml@refs/tags/v0.11.0 78df1ba119ecd50968ec3da6205d660e881d0e3a
+```
+
+The commit should be the one the tag points to, which `git rev-parse v0.11.0^{commit}` shows in the clone.
 
 ## 5. Start
 

@@ -52,7 +52,8 @@ Set the new version in `.env`:
 RUALENS_VERSION=0.11.0
 ```
 
-Then pull the images and restart the stack:
+Then pull the images and restart the stack. To check the images of the new release first, follow
+[Verify the images](/install/production/#verify-the-images) with its version before `docker compose up -d`.
 
 ```sh
 docker compose pull
