@@ -30,8 +30,8 @@ section read-only: see [Settings in the app or in the environment](/configuratio
 | `RUALENS_ALLOW_ORG_CREATION` | `everyone` | `.env` | **Instance page.** Who can create organizations: `everyone`, `admins` (instance administrators only) or `nobody` (invitations only); `true` and `false` mean `everyone` and `nobody`. Users can always join an organization they are invited to. Changed in v0.8, which adds `admins` and `nobody`, and no longer sets `true` in `compose.yml`. |
 | `RUALENS_REGISTRATION` | `open` | `.env` | **Instance page.** Who can sign up on the login page of the bundled Zitadel: `open`, `invited` (email addresses with a pending invitation, and identity provider users in a mapped group) or `closed`. See [Sign-up](/install/sign-in/#sign-up). Added in v0.8. |
 | `RUALENS_ADMIN_EMAIL` | none | `.env` | The user who signs in with this email, verified, is always an [instance administrator](/guide/instance/#administrators), and can add others. The bundled Zitadel also creates its first user with it (see [First administrator](/configuration/env-file/#first-administrator)); with another OIDC provider, set it to the email of your account there. Added in v0.8. |
-| `RUALENS_UPDATE_CHECK` | `true` | `.env` | Every hour, the scheduler reads the releases of RuaLens from `https://www.rualens.app/releases/v1.json`, so that instance administrators [hear of updates](/guide/instance/#updates) and of how urgent their security fixes are. The request carries no version and nothing that identifies the instance; the comparison happens in the instance. Set `false` on installations without internet access. Changed in v0.11, which checks every hour and reads the website instead of GitHub. |
-| `RUALENS_SECURITY_NOTIFY_EMAILS` | none | `.env` | Comma-separated email addresses that receive an email about each [security release](/guide/instance/#security-update-emails) newer than the running version. When set, it replaces the choice made in the Administrators tab of the Instance page. Needs an email server. Added in v0.11. |
+| `RUALENS_UPDATE_CHECK` | `true` | `.env` | Every hour, the scheduler reads the releases of RuaLens from `https://www.rualens.app/releases/v1.json`, so that instance administrators [hear of updates](/guide/instance/#updates) and of how urgent their security fixes are. The request carries no version and nothing that identifies the instance; the comparison happens in the instance. Set `false` on installations without internet access. |
+| `RUALENS_SECURITY_NOTIFY_EMAILS` | none | `.env` | Comma-separated email addresses that receive an email about each [security release](/guide/instance/#security-update-emails) newer than the running version. When set, it replaces the choice made in the Administrators tab of the Instance page. Needs an email server. |
 | `RUALENS_DEFAULT_LOCALE` | `en` | override | **Instance page.** Language of the emails sent to users and channels that have not chosen one: `en` or `it`. |
 | `RUALENS_MAX_UPLOAD_MB` | `25` | override | **Instance page.** Largest report upload accepted through the interface and the API, in MB. |
 | `RUALENS_LOG_LEVEL` | `info` | `.env` | `debug`, `info`, `warn` or `error`. |
@@ -44,7 +44,7 @@ section read-only: see [Settings in the app or in the environment](/configuratio
 | `RUALENS_DATABASE_URL` | `postgres://rualens:rualens@localhost:5432/rualens?sslmode=disable` | fixed | PostgreSQL connection string. Compose builds it from `RUALENS_DB_PASSWORD`. |
 | `RUALENS_REDIS_URL` | `redis://localhost:6379/0` | fixed | Valkey or Redis URL of the job queue. Compose points it at the `valkey` service. |
 | `RUALENS_ENCRYPTION_KEY` | none | `.env` | 32 bytes, base64 encoded (`openssl rand -base64 32`). Encrypts the credentials of sources, DNS provider connections and notification channels, and the secrets of the Instance page. Required by `api` and `worker`. To change it, use [`rualens rotate-key`](/upgrade/backups/#rotating-the-encryption-key): setting another key alone makes the stored credentials unreadable. |
-| `RUALENS_NEW_ENCRYPTION_KEY` | none | not set | Read by `rualens rotate-key` only: the key the stored credentials are sealed with again. Pass it to that command, never to the services. Added in v0.11. |
+| `RUALENS_NEW_ENCRYPTION_KEY` | none | not set | Read by `rualens rotate-key` only: the key the stored credentials are sealed with again. Pass it to that command, never to the services. |
 
 ## Sign-in (OIDC)
 
@@ -101,7 +101,7 @@ offered only when its client ID and secret are set, here or in the Instance page
 
 | Variable | Default | Compose | Description |
 | --- | --- | --- | --- |
-| `RUALENS_IMAP_ALLOW_PRIVATE` | `false` | `.env` | Allow [IMAP sources](/guide/sources/) to connect to private, loopback and link-local addresses, such as a mail server on the same network. Added in v0.11: before, IMAP sources connected to any address. |
+| `RUALENS_IMAP_ALLOW_PRIVATE` | `false` | `.env` | Allow [IMAP sources](/guide/sources/) to connect to private, loopback and link-local addresses, such as a mail server on the same network. |
 
 ## Email
 
@@ -122,13 +122,13 @@ empty, the email server set in the Instance page is used, and email is off when 
 
 | Variable | Default | Compose | Description |
 | --- | --- | --- | --- |
-| `RUALENS_WEBHOOK_ALLOW_PRIVATE` | `false` | `.env` | Allow webhook deliveries to private, loopback and link-local addresses, such as a receiver on the same network. While `false`, the other ranges that are not globally reachable, such as the documentation ranges, are refused too (changed in v0.11). |
+| `RUALENS_WEBHOOK_ALLOW_PRIVATE` | `false` | `.env` | Allow webhook deliveries to private, loopback and link-local addresses, such as a receiver on the same network. While `false`, the other ranges that are not globally reachable, such as the documentation ranges, are refused too. |
 
 ## DNS providers
 
 | Variable | Default | Compose | Description |
 | --- | --- | --- | --- |
-| `RUALENS_DNS_ALLOW_PRIVATE` | `false` | `.env` | Allow [DNS provider](/guide/dns-providers/) connections to private, loopback and link-local addresses, such as a BIND server or a control panel on the same network. While `false`, the other ranges that are not globally reachable are refused too (changed in v0.11). |
+| `RUALENS_DNS_ALLOW_PRIVATE` | `false` | `.env` | Allow [DNS provider](/guide/dns-providers/) connections to private, loopback and link-local addresses, such as a BIND server or a control panel on the same network. While `false`, the other ranges that are not globally reachable are refused too. |
 
 ## Enrichment
 

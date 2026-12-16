@@ -29,11 +29,6 @@ use the RuaLens colours and symbol as well: `bootstrap` sets them.
 
 ### Lockout and passwords
 
-:::note[Added in v0.11]
-The bundled Zitadel locks an account after 10 wrong passwords or 10 wrong one-time codes, and requires passwords of
-at least 12 characters.
-:::
-
 The sign-in page shows how many attempts were made out of those allowed, and that the account is locked once they are
 used up. A locked account signs in again once an administrator unlocks it in the Zitadel console, at
 `<AUTH_PUBLIC_URL>/ui/console`, or once its password is reset.

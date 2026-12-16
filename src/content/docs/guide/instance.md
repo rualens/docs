@@ -107,11 +107,6 @@ a mark, red for problems and amber for warnings.
 
 ## Updates
 
-:::note[Changed in v0.11]
-Before RuaLens 0.11, the check asked GitHub once a day for the latest release only, and did not tell security
-releases apart.
-:::
-
 Every hour the scheduler reads the releases of RuaLens from `https://www.rualens.app/releases/v1.json`. The request
 carries no version and nothing that identifies the instance: the instance compares the releases with the version it
 runs. A file that has not changed since the last check is not downloaded again.
@@ -133,10 +128,6 @@ Set `RUALENS_UPDATE_CHECK=false` to turn the check off, for example on a server 
 upgrade, see [Upgrading](/upgrade/).
 
 ### Security update emails
-
-:::note[Added in v0.11]
-Security update emails are new in RuaLens 0.11.
-:::
 
 Instance administrators can also receive an email about each security release newer than the running version, with
 its severity, its security fixes and links to the release notes and the upgrade guide, in their language. Each

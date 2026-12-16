@@ -138,13 +138,6 @@ Many findings come with the record that fixes them: a missing or broken DMARC re
 permissive `all` or a repeated include, the SPF and DMARC records of a [parked domain](#parked-domains), `np=reject`, a TLS-RPT record sending reports to the DMARC report address, a new MTA-STS id, or the authorization
 record of an external report destination.
 
-:::note[Changed in v0.11]
-The DMARC record suggested for a domain without one, or with one that has no `rua` tag, sends aggregate reports to
-the address of the organization's first source. A field under the record chooses another address or none, and when
-the address is on another domain, the authorization record that domain needs is suggested too. **Apply** publishes
-the address chosen.
-:::
-
 When a connected [DNS provider](/guide/dns-providers/) serves the record's zone, owners and admins see
 **Apply** next to it.
 

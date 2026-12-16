@@ -122,11 +122,6 @@ docker compose exec -T postgres psql -U postgres -d rualens -c "SELECT count(*) 
 
 ## Rotating the encryption key
 
-:::note[Added in v0.11]
-`rualens rotate-key` is new in RuaLens 0.11. Before, a new `RUALENS_ENCRYPTION_KEY` meant entering every credential
-again.
-:::
-
 `RUALENS_ENCRYPTION_KEY` encrypts the credentials of sources, DNS provider connections and notification channels, and
 the secrets of the Instance page. Replace it when it may have leaked, or when someone who knew it leaves. In the
 `deploy` folder, after a [backup](#back-up):

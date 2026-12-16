@@ -109,12 +109,8 @@ Images are tagged with the full version (`0.11.0`), the minor version (`0.11`, w
 
 ### Verify the images
 
-:::note[Added in v0.11]
 The images of RuaLens 0.11.0 and later are signed with [cosign](https://docs.sigstore.dev/cosign/) and carry a build
-provenance attestation.
-:::
-
-This step is optional. It checks that the images were built by the release workflow of the RuaLens repository, from
+provenance attestation. This step is optional. It checks that the images were built by the release workflow of the RuaLens repository, from
 the tag of the release, and not altered since. It needs cosign 3 or later, which finds the signatures that cosign 2
 does not. With `RUALENS_VERSION=0.11.0`:
 
@@ -186,12 +182,10 @@ Then run `docker compose up -d`. [RuaLens variables](/configuration/variables/) 
 the Instance page can also be set this way: its section of the page then becomes read-only (see
 [Settings in the app or in the environment](/configuration/#settings-in-the-app-or-in-the-environment)).
 
-:::note[Changed in v0.11]
 The RuaLens containers run without capabilities, with `no-new-privileges` and a read-only root file system: they
 write only to their volumes and to tmpfs mounts (`/tmp` for `api`, `worker`, `scheduler` and `bootstrap`; `/data` and
 `/config` for `ui`; `/tmp` and `/app/apps/login/.next/cache` for `zitadel-login`). An override that adds a path a
 container writes to, such as a file mounted for writing, needs a volume or a tmpfs mount for it.
-:::
 
 If `.env` sets `COMPOSE_FILE` (as with [another OIDC provider](/install/sign-in/#using-another-oidc-provider)),
 Compose no longer loads `compose.override.yml` by itself: append it to the list, for example
@@ -220,7 +214,7 @@ redirecting to HTTPS, while the URLs keep `https://`. Configure the proxy in fro
 - set `X-Forwarded-Proto: https` and `X-Forwarded-For`;
 - allow HTTP/1.1 upgrades and long requests: uploading report archives can take a while;
 - send `Strict-Transport-Security`, for example `max-age=31536000`. On HTTPS sites the `proxy` service sends it
-  itself, but with `PROXY_TLS=external` it only sees plain HTTP (changed in v0.11).
+  itself, but with `PROXY_TLS=external` it only sees plain HTTP.
 
 RuaLens trusts the `X-Forwarded-*` headers only from private networks. If the proxy reaches RuaLens from another
 address, list its addresses or CIDR ranges, separated by spaces, in `PROXY_TRUSTED_PROXIES`.

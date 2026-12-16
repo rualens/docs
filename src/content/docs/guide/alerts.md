@@ -36,7 +36,7 @@ about the system: **Source failure** and **API token expiry**.
 | **DNS record change** | The DMARC or SPF record of a domain changes, appears or disappears. | Hours the alert stays open after the change. |
 | **DKIM key rotation** | A DKIM key has not changed for many months, or a selector stopped appearing in reports while its key is still published (see [DKIM key rotation](/guide/domains/#dkim-key-rotation)). | Months a key may stay unchanged (1 to 60, 12 by default); days without the selector in reports (7 to 60, 30 by default). |
 | **Ready for the next policy step** | A domain meets the criteria for the next step of its [policy rollout](/guide/domains/#policy-rollout). | |
-| **API token expiry** | An [API token](/api/tokens/) that is not revoked expires within some days. The alert stays open after the token expires, so it is sent once, and resolves when the token is revoked. Added in v0.11. | Days before the expiry (1 to 60, 7 by default). |
+| **API token expiry** | An [API token](/api/tokens/) that is not revoked expires within some days. The alert stays open after the token expires, so it is sent once, and resolves when the token is revoked. | Days before the expiry (1 to 60, 7 by default). |
 | **TLS failures** | Too many senders could not deliver mail to a domain over TLS on the last complete day. | Share of failed sessions; minimum sessions in the day. |
 
 ## Notifications
