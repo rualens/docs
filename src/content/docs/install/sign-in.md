@@ -94,9 +94,11 @@ services:
 RuaLens works with any OpenID Connect provider that issues JWT access tokens: Entra ID, Keycloak, Authentik, Okta
 and others. The stack then runs without Zitadel, and only needs the app's host name.
 
-1. Create `.env` with `./setup.sh --external-idp` (or answer `n` at its prompt). In an existing `.env`, uncomment
-   `COMPOSE_FILE=compose.yml:compose.external-idp.yml`.
-2. Set the variables below and run `docker compose up -d`.
+1. Install with `install.sh --external-idp --oidc-issuer <issuer URL> --oidc-client-id <client ID>` (or answer `n`
+   when it asks about the bundled Zitadel), with `--admin-email` the email of your account at the provider. It
+   writes `COMPOSE_FILE=compose.yml:compose.external-idp.yml`, the issuer, the client ID and the audiences of
+   `--oidc-audiences` into `.env`. In an existing `.env`, uncomment that line and set the variables yourself.
+2. Set the other variables below if you need them, and run `docker compose up -d`.
 
 This needs Compose 2.24.4 or later. The Zitadel services and the auth site are disabled, and `AUTH_PUBLIC_URL` and
 the `ZITADEL_*` settings are ignored. With `COMPOSE_FILE` set, append `compose.override.yml` to the list if you use

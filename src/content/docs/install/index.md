@@ -7,8 +7,9 @@ sidebar:
 ---
 
 RuaLens ships as a Docker Compose stack in the
-[`deploy/`](https://github.com/rualens/rualens/tree/main/deploy) folder of its repository. The same stack runs on a
-laptop for a trial and on a server in production: what changes is the `.env` file.
+[`deploy/`](https://github.com/rualens/rualens/tree/main/deploy) folder of its repository, published with each
+release as a signed deploy bundle. `install.sh` downloads it, writes the `.env` file and starts the stack. The same
+stack runs on a laptop for a trial and on a server in production: what changes is the `.env` file.
 
 To try RuaLens on your computer first, follow the [quick start](/getting-started/quick-start/).
 
@@ -19,7 +20,7 @@ To try RuaLens on your computer first, follow the [quick start](/getting-started
 | CPU | 1 vCPU | 2 vCPU |
 | Memory | 1 GB | 2 GB or more |
 | Disk | 5 GB | 20 GB, more for many domains or a long retention |
-| Software | Docker Engine with Compose 2.20 or later, `git`, `openssl` | |
+| Software | Docker Engine with Compose 2.24.4 or later, `curl`, `openssl`, `tar` | |
 
 The whole stack uses about 400 MB of memory when idle; the images take about 1.3 GB of disk. The database grows with
 the number of sending IP addresses and days kept, not with the number of messages: a year of reports for a handful
@@ -67,10 +68,12 @@ configures sign-in in Zitadel (the RuaLens app and the sign-in providers), then 
 
 ## Steps
 
-1. [Production with HTTPS](/install/production/): host names, certificates, image versions and extra settings.
+1. [Production with HTTPS](/install/production/): `install.sh`, host names, certificates, image versions and extra
+   settings.
 2. [Email](/install/email/): an SMTP server for invitations, alerts and the weekly digest.
 3. [Mailbox connectors](/install/mailbox-connectors/): IMAP, and the OAuth apps for Gmail and Microsoft 365.
 4. [Sign-in](/install/sign-in/): Google, Microsoft or another provider, and roles from groups.
 5. [Scaling and enrichment](/install/scaling/): more workers, and country and network of sending servers.
 
-Then set up [backups](/upgrade/backups/).
+Then set up [backups](/upgrade/backups/), and check the installation from time to time with
+[`install.sh --check`](/upgrade/check/).

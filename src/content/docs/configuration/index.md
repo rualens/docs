@@ -9,10 +9,10 @@ RuaLens is configured with environment variables, and instance administrators ch
 [below](#settings-in-the-app-or-in-the-environment)). In the Docker Compose stack the variables come from three
 places:
 
-- **`deploy/.env`**, written by `setup.sh`: the URLs, the certificates, the secrets, the image versions and the
+- **`deploy/.env`**, written by `install.sh`: the URLs, the certificates, the secrets, the image versions and the
   settings most installations change. See [The .env file](/configuration/env-file/).
 - **`deploy/compose.yml`**, which passes the containers the values of `.env` and sets the internal addresses
-  itself. Do not edit it: a checkout of a new release would conflict with your changes.
+  itself. Do not edit it: an upgrade replaces it, and `install.sh --check` reports the change.
 - **`deploy/compose.override.yml`**, a file of your own for the settings `compose.yml` does not pass, such as the
   worker's concurrency or the check intervals. See
   [Settings that are not in `.env`](/install/production/#settings-that-are-not-in-env).
