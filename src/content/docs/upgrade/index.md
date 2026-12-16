@@ -20,36 +20,59 @@ A minor release with a breaking change or a step to do by hand has its own page,
 1. Read the upgrade page of every minor release between yours and the new one (listed above), and the
    [changelog](https://github.com/rualens/rualens/blob/main/CHANGELOG.md), in particular its **Changed**,
    **Removed** and **Security** sections.
-2. [Take a backup](/upgrade/backups/). It is the only way back: see [Going back](#going-back).
-3. Check the version you run:
+2. Check the installation and see what the new release changes, in the installation folder:
 
    ```sh
-   curl -s https://dmarc.example.com/api/v1/config
+   ./install.sh --check --target 0.12.0
    ```
 
+   It should report no problem, and it lists the new settings, the changed files and the upgrade pages to read (see
+   [Checking an installation](/upgrade/check/)). Before RuaLens 0.12, the folder has no `install.sh`: see
+   [Installations without install.sh](/upgrade/check/#installations-without-installsh).
+3. [Take a backup](/upgrade/backups/). It is the only way back: see [Going back](#going-back).
+
 ## Upgrade
+
+The files of the installation folder are replaced with those of the new release; `.env` and your own files, such as
+`compose.override.yml`, stay. How depends on how RuaLens was installed.
+
+### Installed with install.sh
+
+Download the deploy bundle of the new release with its signature, verify it as in
+[Verify the script and the bundle](/install/production/#verify-the-script-and-the-bundle), and extract it over the
+installation folder:
+
+```sh
+v=0.12.0
+curl -fsSLO "https://github.com/rualens/rualens/releases/download/v$v/rualens-deploy-$v.tar.gz"
+curl -fsSLO "https://github.com/rualens/rualens/releases/download/v$v/rualens-deploy-$v.tar.gz.sigstore.json"
+cosign verify-blob "rualens-deploy-$v.tar.gz" --bundle "rualens-deploy-$v.tar.gz.sigstore.json" \
+  --certificate-identity "https://github.com/rualens/rualens/.github/workflows/release.yml@refs/tags/v$v" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+tar -xzf "rualens-deploy-$v.tar.gz" -C /opt/rualens
+```
+
+with `/opt/rualens` the installation folder. The bundle has no `.env`, so extracting it keeps yours.
+
+### Installed from a clone
 
 In the `deploy` folder, check out the new release:
 
 ```sh
 git status
 git fetch --tags
-git checkout v0.11.0
+git checkout v0.12.0
 ```
 
-`git status` must not list modified files. Keep your own settings in `.env` and in files of your own such as
-`compose.override.yml` (see [Production with HTTPS](/install/production/)): a checkout leaves them in place.
+`git status` must not list modified files: a checkout leaves `.env` and your own files in place.
 
-Compare `.env.example` of the new release with your `.env`, and add any new setting:
+### Then
 
-```sh
-git diff v0.10.0 v0.11.0 -- .env.example compose.yml
-```
-
-Set the new version in `.env`:
+Add the new settings that `--target` listed to `.env`, or compare `.env.example` with your `.env`. Set the new
+version in `.env`:
 
 ```sh
-RUALENS_VERSION=0.11.0
+RUALENS_VERSION=0.12.0
 ```
 
 Then pull the images and restart the stack. To check the images of the new release first, follow
@@ -58,11 +81,11 @@ Then pull the images and restart the stack. To check the images of the new relea
 ```sh
 docker compose pull
 docker compose up -d
-docker compose ps -a
+./install.sh --check
 ```
 
-`bootstrap` should exit with code 0 and the other services should be running. Check the new version with
-`curl -s https://dmarc.example.com/api/v1/config`.
+The check should pass: every file and setting matches the new release, the images are signed for it, the services
+run and the database schema is up to date.
 
 ## Database migrations
 
@@ -76,7 +99,7 @@ docker compose logs api | grep migration
 ```txt
 api-1  | {"level":"INFO","msg":"applied migration","version":37,"file":"00037_update_feed.sql",…}
 api-1  | {"level":"INFO","msg":"applied migration","version":38,"file":"00038_security_emails.sql",…}
-api-1  | {"level":"INFO","msg":"rualens started","command":"api","version":"0.11.0"}
+api-1  | {"level":"INFO","msg":"rualens started","command":"api","version":"0.12.0"}
 ```
 
 If a migration fails, the service stops with the error in its log and the database keeps the migrations that were
@@ -90,11 +113,14 @@ never on its own.
 ## Going back
 
 RuaLens has no command to undo migrations, and an older release is not made to run on a database migrated by a
-newer one. To go back, restore the backup taken before the upgrade, with the previous release checked out:
+newer one. To go back, restore the backup taken before the upgrade. In the installation folder, set
+`RUALENS_VERSION` in `.env` back to the previous release, then:
 
 ```sh
-git checkout v0.9.0
+./install.sh --restore /path/to/rualens-backup-0.11.0-20261216-020000.tar.gz
 ```
 
-Set `RUALENS_VERSION=0.9.0` in `.env`, then follow [Restore](/upgrade/backups/#restore). Reports and changes that
-arrived after the backup are lost.
+A backup taken with `install.sh --backup` holds the files of the installation folder of the release it was taken with,
+so the restore puts them back too. It refuses a backup of another release than the one in `.env`. Reports and changes
+that arrived after the backup are lost. For a backup taken by hand, check out or extract the previous release, set
+`RUALENS_VERSION`, then follow [Restore by hand](/upgrade/backups/#restore-by-hand).
