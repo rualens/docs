@@ -21,8 +21,9 @@ export default defineConfig({
         // The current pages document the latest release; each archived minor release is served under
         // its own path. Adding a version here archives the current pages at the next build.
         starlightVersions({
-          current: { label: 'v0.11' },
+          current: { label: 'v0.12' },
           versions: [
+            { slug: '0.11', label: 'v0.11' },
             { slug: '0.10', label: 'v0.10' },
             { slug: '0.9', label: 'v0.9' },
             { slug: '0.8', label: 'v0.8' },
